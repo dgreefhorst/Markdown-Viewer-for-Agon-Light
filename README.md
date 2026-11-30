@@ -56,9 +56,6 @@ re-wrapped to the new width and the viewport is rebuilt.
 | 0 | 80×60 | 16 | lots of text, full colours |
 | 3 | 80×30 | 64 | lots of text, most colours |
 
-The emulator starts in a different mode by default than the Agon itself; the viewer always
-starts in pretty mode (falling back to the current mode if the VDP has no font API).
-
 ### Pretty mode
 
 The third mode, which is the default, draws the document with a custom 8×16 bitmap font
