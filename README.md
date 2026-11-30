@@ -11,7 +11,7 @@ Formatting is converted into colour and structure that the VDP text screen can h
 | Markdown | Display on the Agon |
 |---|---|
 | `#` through `######` headings | colour per level (yellow, cyan, green, magenta, white) |
-| `**bold**`, `*italic*` | bold becomes bright white, italic cyan |
+| `**bold**`, `*italic*` | bold becomes bright yellow, italic cyan (pretty mode: italic glyphs and double-height headings) |
 | `` `code` `` | green |
 | code blocks (``` / ~~~) | green, indented |
 | `[text](url)` | blue (link text, url omitted) |
@@ -52,11 +52,28 @@ re-wrapped to the new width and the viewport is rebuilt.
 
 | Mode | Grid | Colours | Suitable for |
 |---|---|---|---|
+| pretty (default) | 80×30 | 16 | larger, rounded lettering with italic glyphs and taller headings |
 | 0 | 80×60 | 16 | lots of text, full colours |
-| 3 | 80×30 | 64 | lots of text, most colours (start) |
+| 3 | 80×30 | 64 | lots of text, most colours |
 
-The emulator starts in a different mode by default than the Agon itself; the viewer detects the
-active mode and starts with the correct setting.
+The emulator starts in a different mode by default than the Agon itself; the viewer always
+starts in pretty mode (falling back to the current mode if the VDP has no font API).
+
+### Pretty mode
+
+The third mode, which is the default, draws the document with a custom 8×16 bitmap font
+instead of the built-in 8×8 one, so the body text is roughly twice as tall. On top of that:
+
+- `**bold**` is shown in bright yellow and `*italic*` uses a slanted cyan glyph set;
+- every heading is rendered at double height by stacking the top and bottom halves of a
+  doubled glyph, so `#` headings stand out clearly;
+- tables keep their box-drawing borders (the glyphs are part of the font).
+
+Pretty mode needs the VDP **font management API** (`VDU 23,0,&95`), available from
+Console8 / Platform VDP 2.8.0 and later. On firmware without it (for example the Quark VDP
+shipped on some Agon Light boards) the viewer detects this and falls back to the normal
+8×8 layout. The font is based on [Spleen](https://www.cambus.net/spleen-monospaced-bitmap-fonts/)
+by Frederic Cambus (BSD-2-Clause).
 
 ## Building
 
@@ -97,7 +114,9 @@ Without an argument it shows the usage instructions.
 
 ```
 Makefile          builds with $(agondev-config --makefile)
-src/main.c        screen, status bar, key handling, reading the file
+src/main.c        screen, status bar, key handling, reading the file, font setup
 src/markdown.c    markdown parser: lines, formatting runs, word-wrap, UTF-8 -> Latin-1
 src/markdown.h    types and constants
+src/font_pretty.h generated bitmap fonts for pretty mode (see tools/gen_font.py)
+tools/gen_font.py regenerates src/font_pretty.h from a Spleen BDF file
 ```

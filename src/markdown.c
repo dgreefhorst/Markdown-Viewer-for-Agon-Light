@@ -37,9 +37,11 @@ static void push_char(MdDoc *d, char c, uint8_t col) {
   uint32_t off = d->text_len;
   d->text[off] = c;
   d->text_len++;
+  uint8_t st = (uint8_t)(col >> 5);
+  col &= 0x1F;
   if (!d->break_run && d->run_count > 0) {
     MdRun *r = &d->runs[d->run_count - 1];
-    if (r->colour == col && (r->off + r->len) == off && r->len < 65535) {
+    if (r->colour == col && r->style == st && (r->off + r->len) == off && r->len < 65535) {
       r->len++;
       return;
     }
@@ -49,6 +51,7 @@ static void push_char(MdDoc *d, char c, uint8_t col) {
   r->off = off;
   r->len = 1;
   r->colour = col;
+  r->style = st;
   d->break_run = false;
 }
 
@@ -58,6 +61,7 @@ static void emit_blank(MdDoc *d) {
   l->first = d->run_count;
   l->count = 0;
   l->indent = 0;
+  l->heading = 0;
   d->line_count++;
   d->break_run = true;
 }
@@ -68,6 +72,7 @@ static void open_line(MdDoc *d, uint8_t indent, uint8_t icol) {
   l->first = d->run_count;
   l->count = 0;
   l->indent = indent;
+  l->heading = 0;
   d->break_run = true;
   for (uint8_t i = 0; i < indent; i++) push_char(d, ' ', icol);
 }
@@ -239,7 +244,7 @@ static void parse_inline(const char *s, uint32_t n, uint8_t base) {
           j++;
         }
         if (found) {
-          parse_inline(s + i + 2, j - (i + 2), MD_BR_WHITE);
+          parse_inline(s + i + 2, j - (i + 2), MD_BR_YELLOW);
           i = j + 2; continue;
         }
       } else {
@@ -250,7 +255,7 @@ static void parse_inline(const char *s, uint32_t n, uint8_t base) {
           j++;
         }
         if (found && j > i + 1) {
-          parse_inline(s + i + 1, j - (i + 1), MD_BR_CYAN);
+          parse_inline(s + i + 1, j - (i + 1), MD_BR_CYAN | (MD_STYLE_ITAL << 5));
           i = j + 1; continue;
         }
       }
@@ -353,7 +358,9 @@ static void block(MdDoc *d, const char *line, uint32_t n,
       uint8_t col = heading_colour(h);
       t_reset();
       parse_inline(rest + s, e - s, col);
+      uint16_t before = d->line_count;
       wrap_emit(d, 0, col);
+      for (uint16_t k = before; k < d->line_count; k++) g_lines[k].heading = 1;
       return;
     }
   }
@@ -405,14 +412,14 @@ static void block(MdDoc *d, const char *line, uint32_t n,
     } else {
       for (uint32_t z = 0; z < li; z++) emit_c(rest[z], MD_BR_YELLOW);
     }
-    parse_inline(rest + li, rn - li, MD_WHITE);
-    wrap_emit(d, (uint8_t)(lead + 2), MD_WHITE);
+    parse_inline(rest + li, rn - li, MD_BR_WHITE);
+    wrap_emit(d, (uint8_t)(lead + 2), MD_BR_WHITE);
     return;
   }
 
   t_reset();
-  parse_inline(rest, rn, MD_WHITE);
-  wrap_emit(d, (uint8_t)lead, MD_WHITE);
+  parse_inline(rest, rn, MD_BR_WHITE);
+  wrap_emit(d, (uint8_t)lead, MD_BR_WHITE);
 }
 
 #define MD_TABLE_MAX_COLS 6
@@ -462,6 +469,7 @@ static void begin_line(MdDoc *d) {
   l->first = d->run_count;
   l->count = 0;
   l->indent = 0;
+  l->heading = 0;
   d->break_run = true;
 }
 
@@ -481,7 +489,7 @@ static void table_h(MdDoc *d, uint8_t l, uint8_t r, uint16_t width) {
 
 static void table_body(MdDoc *d, const Cell *cells, uint8_t ncell, uint8_t nc,
                        const uint8_t *w, const uint8_t *align, bool header) {
-  uint8_t colour = header ? MD_BR_WHITE : MD_WHITE;
+  uint8_t colour = header ? MD_BR_YELLOW : MD_BR_WHITE;
   begin_line(d);
   push_char(d, MD_BOX_V, MD_CYAN);
   for (uint8_t k = 0; k < nc; k++) {
@@ -563,7 +571,7 @@ void md_build(MdDoc *doc, char *src, uint32_t len, uint8_t width) {
         for (uint8_t k = 0; k < MD_TABLE_MAX_COLS; k++) { w[k] = 0; align[k] = 'l'; }
 
         for (uint8_t k = 0; k < hcount; k++) {
-          uint16_t cl = cell_render(&hc[k], MD_WHITE);
+          uint16_t cl = cell_render(&hc[k], MD_BR_YELLOW);
           w[k] = (uint8_t)cl;
         }
         for (uint8_t k = 0; k < scount; k++) {
@@ -587,7 +595,7 @@ void md_build(MdDoc *doc, char *src, uint32_t len, uint8_t width) {
           if (nx == 0 || !line_has_pipe(lx, nx) || is_table_sep(lx, nx)) break;
           uint8_t cn = split_cells(lx, nx, rows[nrows]);
           for (uint8_t k = 0; k < cn; k++) {
-            uint16_t cl = cell_render(&rows[nrows][k], MD_WHITE);
+            uint16_t cl = cell_render(&rows[nrows][k], MD_BR_WHITE);
             if (cl > w[k]) w[k] = (uint8_t)cl;
           }
           nrows++;
@@ -630,6 +638,49 @@ void md_build(MdDoc *doc, char *src, uint32_t len, uint8_t width) {
     block(doc, line, n, &in_fence, &fence_ch, &last_blank);
     i = (j < len) ? j + 1 : len;
   }
+}
+
+uint16_t md_expand_headings(MdDoc *doc) {
+  uint32_t extra_runs = 0;
+  uint16_t headings = 0;
+  for (uint16_t i = 0; i < doc->line_count; i++) {
+    MdLine *l = &g_lines[i];
+    if (l->heading == 1 && l->count > 0) {
+      extra_runs += l->count;
+      headings++;
+    }
+  }
+  if (headings == 0) return 0;
+  if ((uint32_t)doc->run_count + extra_runs > MD_MAX_RUNS) return 0;
+  if ((uint32_t)doc->line_count + headings > MD_MAX_LINES) return 0;
+
+  /* Walk backwards so inserting a line after index i never disturbs lines we
+     still have to process. The bottom-half runs are appended at the end of the
+     run array, so existing run offsets stay valid while lines are shifted. */
+  for (uint16_t i = doc->line_count; i-- > 0;) {
+    MdLine *l = &g_lines[i];
+    if (l->heading != 1 || l->count == 0) continue;
+
+    uint16_t base = (uint16_t)doc->run_count;
+    for (uint16_t k = 0; k < l->count; k++) {
+      MdRun *src = &g_runs[l->first + k];
+      MdRun *dst = &g_runs[doc->run_count++];
+      dst->off = src->off;
+      dst->len = src->len;
+      dst->colour = src->colour;
+      dst->style = MD_STYLE_HEAD_B;
+      src->style = MD_STYLE_HEAD_T;
+    }
+
+    for (uint16_t j = doc->line_count; j > i + 1; j--) g_lines[j] = g_lines[j - 1];
+    MdLine *bottom = &g_lines[i + 1];
+    bottom->first = base;
+    bottom->count = l->count;
+    bottom->indent = l->indent;
+    bottom->heading = 2;
+    doc->line_count++;
+  }
+  return headings;
 }
 
 static const char *utf8_latin1(const char *s, char *out, uint8_t *outlen) {

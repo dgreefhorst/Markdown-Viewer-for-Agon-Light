@@ -28,17 +28,27 @@ enum {
   MD_BR_WHITE
 };
 
+/* Glyph style selects which VDP font a run is drawn with. Only the "pretty"
+   screen mode uses anything other than MD_STYLE_BODY; classic modes ignore
+   the field and render with the system font. Bold is not a glyph style: it is
+   shown as bright white body text. */
+#define MD_STYLE_BODY   0
+#define MD_STYLE_ITAL   1
+#define MD_STYLE_HEAD_T 2
+#define MD_STYLE_HEAD_B 3
+
 typedef struct {
   uint32_t off;
   uint16_t len;
   uint8_t colour;
-  uint8_t pad;
+  uint8_t style;
 } MdRun;
 
 typedef struct {
   uint16_t first;
   uint16_t count;
   uint8_t indent;
+  uint8_t heading;
 } MdLine;
 
 typedef struct {
@@ -72,5 +82,11 @@ typedef struct {
 void md_doc_init(MdDoc *doc);
 void md_build(MdDoc *doc, char *src, uint32_t len, uint8_t width);
 uint32_t md_utf8_to_agon(char *buf, uint32_t len);
+
+/* Replace each heading line with a two-line (top/bottom glyph) version so it
+   renders at double height in the pretty screen mode. Returns the number of
+   extra lines inserted, or 0 if there was no room. Runs are rebuilt in place;
+   call this only after md_build and only when double-height headings are used. */
+uint16_t md_expand_headings(MdDoc *doc);
 
 #endif

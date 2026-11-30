@@ -7,18 +7,30 @@
 #include <agon/timer.h>
 #include <agon/keyboard.h>
 #include "markdown.h"
+#include "font_pretty.h"
 
 #define MAX_FILE_SIZE (110000u)
 
-/* Text modes worth cycling through. */
-static const uint8_t g_modes[] = { 0, 3 };
+/* Text modes worth cycling through. The last entry is the "pretty" mode:
+   mode 0 (640x480, 16 colours) combined with custom 8x16 fonts. */
+static const uint8_t g_modes[] = { 0, 3, 0 };
 #define MODE_COUNT (sizeof(g_modes) / sizeof(g_modes[0]))
+#define PRETTY_MODE_IDX 2
+
+/* VDP font buffers. 1..4 are used by the fonts. */
+#define FB_BODY 1
+#define FB_ITAL 2
+#define FB_HEAD_T 3
+#define FB_HEAD_B 4
 
 static uint8_t g_cols;
 static uint8_t g_rows;
 static uint8_t g_body_rows;
 static uint8_t g_status_row;
+static uint8_t g_fill;     /* columns we paint for chrome; leaves the last cell untouched */
 static uint8_t g_mode_idx;
+static bool g_pretty;      /* true when the pretty fonts are active */
+static bool g_font_api;    /* VDP supports the font API (detected once at start) */
 static char g_title[80];
 static char *g_path;
 static MdDoc g_doc;
@@ -32,6 +44,41 @@ static void get_screen_dims(void) {
   g_rows = rows;
   g_body_rows = (uint8_t)(rows - 2);
   g_status_row = (uint8_t)(rows - 1);
+}
+
+/* Set the text grid from the active screen mode and glyph height. We do not
+   read MOS's scrRows sysvar for this: it is only refreshed when the VDP's mode
+   packet arrives, and a stale/queued packet (e.g. the 8x8 font's 60 rows
+   arriving after an 8x16 font switch) leaves the row count wrong. Drawing with
+   the wrong (too large) row count pushes the status bar off-screen and makes
+   the whole view scroll. The canvas size per mode is fixed, so we derive the
+   grid ourselves. cell_h is 16 for the pretty 8x16 font, else 8. */
+static void set_dims_for(uint8_t mode, uint8_t cell_h) {
+  uint16_t canvas_h = (mode == 3) ? 240 : 480;
+  uint8_t rows = (uint8_t)(canvas_h / cell_h);
+  if (rows < 8) rows = 8;
+  g_cols = (uint8_t)(640 / 8 - 1);   /* 80 columns, drop the last for wrapping */
+  g_fill = g_cols;                   /* never write the final column (keeps the right margin clear) */
+  g_rows = rows;
+  g_body_rows = (uint8_t)(rows - 2);
+  g_status_row = (uint8_t)(rows - 1);
+}
+
+/* Block until MOS has actually recorded the new text geometry. Asking the VDP
+   for its mode packet synchronously ties us to the VDU stream, but MOS applies
+   the row/column sysvars when it *parses* that packet; if we draw before then,
+   the first text row is emitted against a half-updated screen and scrolls one
+   line away (clipping the top of the first heading). We wait until the sysvars
+   agree with the expected grid. Reads sysvars into locals only, so the
+   deterministic layout is not disturbed. */
+static void settle_vdp(uint8_t expect_rows) {
+  vdp_get_scr_dims(true);
+  if (expect_rows == 0) return;
+  for (uint8_t i = 0; i < 100; i++) {
+    if (getsysvar_scrRows() == expect_rows) return;
+    vdp_get_scr_dims(true);
+    delay(2);
+  }
 }
 
 static void set_col(uint8_t c) {
@@ -83,26 +130,89 @@ static uint16_t find_line(uint32_t anchor) {
     MdLine *l = &g_doc.lines[i];
     if (l->count == 0) continue;
     MdRun *r = &g_doc.runs[l->first];
+    /* Use >=, not >: the bottom half of a double-height heading shares the
+       heading's text offset, and with ">" the search walked past the whole
+       heading and re-anchored one line lower. */
     if (r->off > anchor) break;
     best = i;
+    if (r->off == anchor) break;
   }
   return clamp_top(best);
 }
 
+/* Upload one 256-glyph font to a VDP buffer and register it as a font.
+   row_bytes is 1 for an 8-pixel wide font, 2 for 16. */
+static void load_font(int buffer, const unsigned char *data, uint8_t w,
+                      uint8_t h, uint8_t ascent) {
+  vdp_adv_write_block_data(buffer, 256 * h * ((w + 7) / 8), (char *)data);
+  vdp_font_create(buffer, w, h, ascent, 0);
+}
+
+static void clear_fonts(void) {
+  vdp_font_select(-1, 0);
+  vdp_font_delete(FB_BODY);
+  vdp_font_delete(FB_ITAL);
+  vdp_font_delete(FB_HEAD_T);
+  vdp_font_delete(FB_HEAD_B);
+  vdp_adv_clear_buffer(FB_BODY);
+  vdp_adv_clear_buffer(FB_ITAL);
+  vdp_adv_clear_buffer(FB_HEAD_T);
+  vdp_adv_clear_buffer(FB_HEAD_B);
+}
+
+/* Install the pretty fonts. All fonts share the same metrics (8x16, ascent 12)
+   so switching between them mid-line never moves the cursor; we therefore
+   always use select flags 0. */
+static void enable_pretty(void) {
+  load_font(FB_BODY, MD_FONT_BODY, 8, 16, 12);
+  load_font(FB_ITAL, MD_FONT_ITAL, 8, 16, 12);
+  load_font(FB_HEAD_T, MD_FONT_HEAD_T, 8, 16, 12);
+  load_font(FB_HEAD_B, MD_FONT_HEAD_B, 8, 16, 12);
+  vdp_font_select(FB_BODY, 0);
+  g_pretty = true;
+  set_dims_for(0, 16);
+}
+
+static void select_style(uint8_t style) {
+  if (!g_pretty) return;
+  switch (style) {
+    case MD_STYLE_ITAL:   vdp_font_select(FB_ITAL, 0); break;
+    case MD_STYLE_HEAD_T: vdp_font_select(FB_HEAD_T, 0); break;
+    case MD_STYLE_HEAD_B: vdp_font_select(FB_HEAD_B, 0); break;
+    default:              vdp_font_select(FB_BODY, 0); break;
+  }
+}
+
+static void use_plain_font(void) {
+  if (g_pretty) vdp_font_select(-1, 0);
+}
+
 static void apply_mode(uint8_t idx, uint16_t *top) {
+  /* Free any previously uploaded fonts/buffers first: buffer writes append
+     streams, and createFontFromBuffer needs a buffer to hold exactly one. */
+  clear_fonts();
+  g_pretty = false;
   g_mode_idx = idx;
   vdp_mode(g_modes[idx]);
-  vdp_get_scr_dims(true);
-  get_screen_dims();
 
-  install_glyphs();
-  md_build(&g_doc, g_src, g_src_len, g_cols);
+  if (idx == PRETTY_MODE_IDX && g_font_api) {
+    enable_pretty();
+    md_build(&g_doc, g_src, g_src_len, g_cols);
+    md_expand_headings(&g_doc);
+  } else {
+    set_dims_for(g_modes[idx], 8);
+    install_glyphs();
+    md_build(&g_doc, g_src, g_src_len, g_cols);
+  }
+  /* Wait until MOS has the new geometry before drawing (see settle_vdp). */
+  settle_vdp(g_rows);
   *top = 0;
   vdp_cls();
   draw_header();
 }
 
 static void draw_header(void) {
+  select_style(MD_STYLE_BODY);
   set_col(MD_BLACK);
   vdp_set_text_bg_colour(MD_BR_WHITE);
   vdp_cursor_tab(0, 0);
@@ -110,29 +220,30 @@ static void draw_header(void) {
   snprintf(line, sizeof(line), " %s ", g_title);
   uint8_t len = (uint8_t)strlen(line);
   if (len > g_cols) len = g_cols;
-  for (uint8_t i = 0; i < g_cols; i++) putch(i < len ? line[i] : ' ');
+  for (uint8_t i = 0; i < g_fill; i++) putch(i < len ? line[i] : ' ');
   set_col(MD_WHITE);
   vdp_set_text_bg_colour(MD_BLACK);
 }
 
 static void draw_status(uint16_t top, uint16_t total) {
+  select_style(MD_STYLE_BODY);
   set_col(MD_BLACK);
   vdp_set_text_bg_colour(MD_BR_CYAN);
   vdp_cursor_tab(0, g_status_row);
   uint16_t end = (uint16_t)(top + g_body_rows);
   if (end > total) end = total;
   char line[96];
-  if (g_cols >= 30) {
-    snprintf(line, sizeof(line), " %u-%u/%u  F1 mode:%u  q ",
-             (unsigned)top + 1, (unsigned)end, (unsigned)total,
-             (unsigned)g_modes[g_mode_idx]);
+  const char *mode = g_pretty ? "pretty" : "std";
+  if (g_cols >= 34) {
+    snprintf(line, sizeof(line), " %u-%u/%u  F1 %s  q ",
+             (unsigned)top + 1, (unsigned)end, (unsigned)total, mode);
   } else {
-    snprintf(line, sizeof(line), " %u/%u F1:%u ",
-             (unsigned)(top + 1), (unsigned)total, (unsigned)g_modes[g_mode_idx]);
+    snprintf(line, sizeof(line), " %u/%u F1:%s ",
+             (unsigned)(top + 1), (unsigned)total, mode);
   }
   uint8_t len = (uint8_t)strlen(line);
   if (len > g_cols) len = g_cols;
-  for (uint8_t i = 0; i < g_cols; i++) putch(i < len ? line[i] : ' ');
+  for (uint8_t i = 0; i < g_fill; i++) putch(i < len ? line[i] : ' ');
   set_col(MD_WHITE);
   vdp_set_text_bg_colour(MD_BLACK);
 }
@@ -142,23 +253,26 @@ static void render_lines(uint16_t top) {
   for (uint8_t row = 0; row < g_body_rows; row++) {
     uint16_t li = (uint16_t)(top + row);
     vdp_cursor_tab(0, (uint8_t)(row + 1));
+    select_style(MD_STYLE_BODY);
     if (li >= total) {
-      set_col(MD_WHITE);
-      for (uint8_t i = 0; i < g_cols; i++) putch(' ');
+      set_col(MD_BR_WHITE);
+      for (uint8_t i = 0; i < g_fill; i++) putch(' ');
       continue;
     }
     MdLine *l = &g_doc.lines[li];
     uint16_t used = 0;
     for (uint16_t r = 0; r < l->count; r++) {
       MdRun *run = &g_doc.runs[l->first + r];
+      select_style(run->style);
       set_col(run->colour);
       for (uint16_t k = 0; k < run->len; k++) {
         putch(g_doc.text[run->off + k]);
         used++;
       }
     }
-    set_col(MD_WHITE);
-    while (used < g_cols) { putch(' '); used++; }
+    select_style(MD_STYLE_BODY);
+    set_col(MD_BR_WHITE);
+    while (used < g_fill) { putch(' '); used++; }
   }
 }
 
@@ -384,14 +498,34 @@ int main(int argc, char *argv[]) {
     return 1;
   }
 
-  g_mode_idx = 0;
-  for (uint8_t i = 0; i < MODE_COUNT; i++) {
-    if (g_modes[i] == getsysvar_scrMode()) { g_mode_idx = i; break; }
-  }
-
+  /* Start in pretty mode. It needs mode 0 (640x480, 16 colours); F1 still
+     cycles through the classic modes. If the VDP has no font API we fall back
+     to whatever mode is already active. */
   kbuf_init(32);
 
-  install_glyphs();
+  clear_fonts();
+  vdp_mode(0);
+  g_mode_idx = PRETTY_MODE_IDX;
+  g_pretty = true;
+  enable_pretty();
+  /* Detect once whether the font API is present. With an 8x16 font selected the
+     row count halves; wait for MOS to record that. */
+  settle_vdp(0);
+  g_font_api = getsysvar_scrRows() < 45;
+  if (g_font_api) {
+    md_build(&g_doc, src, len, g_cols);
+    md_expand_headings(&g_doc);
+  } else {
+    use_plain_font();
+    g_pretty = false;
+    g_mode_idx = 0;
+    for (uint8_t i = 0; i < MODE_COUNT; i++) {
+      if (g_modes[i] == getsysvar_scrMode()) { g_mode_idx = i; break; }
+    }
+    set_dims_for(g_modes[g_mode_idx], 8);
+    install_glyphs();
+    md_build(&g_doc, src, len, g_cols);
+  }
   uint16_t top = 0;
   vdp_cls();
   draw_header();
@@ -426,6 +560,8 @@ int main(int argc, char *argv[]) {
   }
 
   kbuf_deinit();
+  use_plain_font();
+  clear_fonts();
   set_col(MD_WHITE);
   vdp_set_text_bg_colour(MD_BLACK);
   vdp_cls();
