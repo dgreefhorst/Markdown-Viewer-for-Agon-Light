@@ -1,103 +1,103 @@
-# mdview — Markdown viewer voor de Agon Light
+# mdview — Markdown viewer for the Agon Light
 
-Een terminal-markdownviewer voor de Agon Light (en Agon Light 2 / Console8), gebouwd met de
-[agondev](https://github.com/AgonPlatform/agondev)-toolchain (eZ80-clang).
+A terminal markdown viewer for the Agon Light (and Agon Light 2 / Console8), built with the
+[agondev](https://github.com/AgonPlatform/agondev) toolchain (eZ80-clang).
 
-Je leest `.md`-bestanden van de SD-kaart en scrollt er met de pijltjestoetsen doorheen.
-Opmaak wordt omgezet naar kleur en structuur die het VDP-tekstscherm aankan.
+You read `.md` files from the SD card and scroll through them with the arrow keys.
+Formatting is converted into colour and structure that the VDP text screen can handle.
 
-## Wat het doet
+## What it does
 
-| Markdown | Weergave op de Agon |
+| Markdown | Display on the Agon |
 |---|---|
-| `# t/m ######` koppen | kleur per niveau (geel, cyaan, groen, magenta, wit) |
-| `**vet**`, `*cursief*` | vet wordt helderwit, cursief cyaan |
-| `` `code` `` | groen |
-| codeblokken (``` / ~~~) | groen, ingesprongen |
-| `[tekst](url)` | blauw (linktekst, url weggelaten) |
+| `#` through `######` headings | colour per level (yellow, cyan, green, magenta, white) |
+| `**bold**`, `*italic*` | bold becomes bright white, italic cyan |
+| `` `code` `` | green |
+| code blocks (``` / ~~~) | green, indented |
+| `[text](url)` | blue (link text, url omitted) |
 | `![alt](img)` | magenta |
-| lijsten `-`, `*`, `+`, `1.` | gele bullets/nummers, ingesprongen |
-| `>` quotes | cyaan, ingesprongen |
-| `---` / `***` | horizontale lijn over de breedte |
-| tabellen | als platte regels |
+| lists `-`, `*`, `+`, `1.` | yellow bullets/numbers, indented |
+| `>` quotes | cyan, indented |
+| `---` / `***` | horizontal line across the width |
+| tables | as plain rows |
 
-Het woord-wrapt automatisch op de schermbreedte (80 kolommen op MOS, breder in de emulator).
+Text word-wraps automatically to the screen width (80 columns on MOS, wider in the emulator).
 
-### Tekenset
+### Character set
 
-Het standaard Agon-font is Latin-1. UTF-8-bestanden worden bij inlezen geconverteerd, dus
-Nederlandse en Europese accenten (`é ë ï ö ü ß à ç ñ °`), en typografische tekens
-(`– — " " ' ' • …`) worden correct weergegeven.
+The default Agon font is Latin-1. UTF-8 files are converted on load, so
+Dutch and European accents (`é ë ï ö ü ß à ç ñ °`), and typographic characters
+(`– — " " ' ' • …`) are displayed correctly.
 
-## Bediening
+## Controls
 
-| Toets | Actie |
+| Key | Action |
 |---|---|
-| ↑ / ↓ | één regel scrollen |
-| Page Up / Page Down | één pagina scrollen |
-| Home / End | naar boven / onder |
-| spatie | pagina omlaag |
-| **F1** | volgende schermmode (meer/minder tekst op het scherm) |
-| **F2** / Shift+F1 | vorige schermmode |
-| `m` | volgende schermmode |
-| `q` of Esc | stoppen |
+| ↑ / ↓ | scroll one line |
+| Page Up / Page Down | scroll one page |
+| Home / End | to top / bottom |
+| space | page down |
+| **F1** | next screen mode (more/less text on screen) |
+| **F2** / Shift+F1 | previous screen mode |
+| `m` | next screen mode |
+| `q` or Esc | quit |
 
-De titel staat in de bovenbalk; de positie (`1-21/21`) en de actieve mode (`F1 mode:3`)
-in de statusbalk.
+The title is shown in the top bar; the position (`1-21/21`) and the active mode (`F1 mode:3`)
+in the status bar.
 
-## Schermmodi
+## Screen modes
 
-Met F1 wisselt de viewer door een reeks tekstmodi. Bij elke wissel wordt de tekst opnieuw
-gewrapt op de nieuwe breedte en wordt de viewport opnieuw opgebouwd.
+With F1 the viewer cycles through a series of text modes. On each switch the text is
+re-wrapped to the new width and the viewport is rebuilt.
 
-| Mode | Grid | Kleuren | Geschikt voor |
+| Mode | Grid | Colours | Suitable for |
 |---|---|---|---|
-| 0 | 80×60 | 16 | veel tekst, volledige kleuren |
-| 3 | 80×30 | 64 | veel tekst, meeste kleuren (start) |
+| 0 | 80×60 | 16 | lots of text, full colours |
+| 3 | 80×30 | 64 | lots of text, most colours (start) |
 
-De emulator start standaard in een andere mode dan de Agon zelf; de viewer detecteert de
-actieve mode en begint met de juiste instelling.
+The emulator starts in a different mode by default than the Agon itself; the viewer detects the
+active mode and starts with the correct setting.
 
-## Bouwen
+## Building
 
-Vereist de agondev-toolchain en dat `agondev-config` in je `PATH` staat (standaard staat
-`$HOME/agondev/bin` in je `PATH`):
+Requires the agondev toolchain and `agondev-config` to be in your `PATH` (by default
+`$HOME/agondev/bin` is in your `PATH`):
 
 ```sh
 make            # -> bin/mdview.bin
 make clean
 ```
 
-Opties voor de emulator (zet `FAE_HOME` naar de emulatormap):
+Options for the emulator (set `FAE_HOME` to the emulator directory):
 
 ```sh
-make emu        # kopieert mdview.bin naar sdcard/bin en start de emulator
+make emu        # copies mdview.bin to sdcard/bin and starts the emulator
 ```
 
-Standaard linkt het op `0x040000` met 512 KiB RAM; dat past ruim (de buffers gebruiken ~250 KiB bss).
+By default it links at `0x040000` with 512 KiB RAM; that fits comfortably (the buffers use ~250 KiB bss).
 
-## Installeren en gebruiken
+## Installing and using
 
-Kopieer `bin/mdview.bin` naar de SD-kaart, bijvoorbeeld in `/bin` of `/mos` (dan is het
-een MOS-commando). Start daarna vanaf de MOS-prompt:
-
-```
-mdview /pad/naar/bestand.md
-```
-
-Zonder argument toont het de gebruiksaanwijzing.
-
-## Beperkingen
-
-- Alleen tekst op het tekstscherm; afbeeldingen worden niet geladen.
-- Geen horizontaal scrollen; lange regels worden gewrapt op de schermbreedte.
-- Bestanden tot ~100 KiB; grotere worden afgekapt (de app blijft werken).
-
-## Projectstructuur
+Copy `bin/mdview.bin` to the SD card, for example into `/bin` or `/mos` (then it is
+a MOS command). Then start it from the MOS prompt:
 
 ```
-Makefile          bouwt met $(agondev-config --makefile)
-src/main.c        scherm, statusbalk, toetsafhandeling, bestand inlezen
-src/markdown.c    markdown-parser: regels, opmaak-runs, word-wrap, UTF-8 -> Latin-1
-src/markdown.h    types en constanten
+mdview /path/to/file.md
+```
+
+Without an argument it shows the usage instructions.
+
+## Limitations
+
+- Text screen only; images are not loaded.
+- No horizontal scrolling; long lines are wrapped to the screen width.
+- Files up to ~100 KiB; larger ones are truncated (the app keeps working).
+
+## Project structure
+
+```
+Makefile          builds with $(agondev-config --makefile)
+src/main.c        screen, status bar, key handling, reading the file
+src/markdown.c    markdown parser: lines, formatting runs, word-wrap, UTF-8 -> Latin-1
+src/markdown.h    types and constants
 ```
