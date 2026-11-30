@@ -3,9 +3,6 @@
 A terminal markdown viewer for the Agon Light (and Agon Light 2 / Console8), built with the
 [agondev](https://github.com/AgonPlatform/agondev) toolchain (eZ80-clang).
 
-You read `.md` files from the SD card and scroll through them with the arrow keys.
-Formatting is converted into colour and structure that the VDP text screen can handle.
-
 ## What it does
 
 | Markdown | Display on the Agon |
@@ -41,9 +38,6 @@ Dutch and European accents (`é ë ï ö ü ß à ç ñ °`), and typographic ch
 | **F2** / Shift+F1 | previous screen mode |
 | `m` | next screen mode |
 | `q` or Esc | quit |
-
-The title is shown in the top bar; the position (`1-21/21`) and the active mode (`F1 mode:3`)
-in the status bar.
 
 ## Screen modes
 
