@@ -92,8 +92,7 @@ By default it links at `0x040000` with 512 KiB RAM; that fits comfortably (the b
 
 ## Installing and using
 
-Copy `bin/mdview.bin` to the SD card, for example into `/bin` or `/mos` (then it is
-a MOS command). Then start it from the MOS prompt:
+Copy `bin/mdview.bin` to the SD card, for example into `/bin`. Then start it from the MOS prompt:
 
 ```
 mdview /path/to/file.md
