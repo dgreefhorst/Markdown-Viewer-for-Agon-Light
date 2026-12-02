@@ -316,6 +316,18 @@ static uint16_t clamp_top(uint16_t top) {
   return top > max_top ? max_top : top;
 }
 
+/* Cheap pre-check used before switching mode and uploading fonts: a file that
+   is only whitespace produces no lines, so there is nothing to display. Avoids
+   a full md_build() just to discover that. */
+static bool has_visible_content(const char *s, uint32_t len) {
+  for (uint32_t i = 0; i < len; i++) {
+    char c = s[i];
+    if (c != ' ' && c != '\t' && c != '\r' && c != '\n' && c != '\f' && c != '\v')
+      return true;
+  }
+  return false;
+}
+
 enum { K_NONE, K_UP, K_DOWN, K_PGUP, K_PGDN, K_HOME, K_END, K_QUIT, K_OTHER,
        K_MODE_NEXT, K_MODE_PREV };
 
@@ -486,10 +498,7 @@ int main(int argc, char *argv[]) {
   g_src_len = len;
 
 
-  md_doc_init(&g_doc);
-  md_build(&g_doc, src, len, g_cols);
-
-  if (g_doc.line_count == 0) {
+  if (!has_visible_content(src, len)) {
     set_col(MD_BR_YELLOW);
     printf("Nothing to display in:\n%s\n", path);
     set_col(MD_WHITE);
@@ -497,6 +506,8 @@ int main(int argc, char *argv[]) {
     vdp_cursor_enable(true);
     return 1;
   }
+
+  md_doc_init(&g_doc);
 
   /* Start in pretty mode. It needs mode 0 (640x480, 16 colours); F1 still
      cycles through the classic modes. If the VDP has no font API we fall back
@@ -525,6 +536,18 @@ int main(int argc, char *argv[]) {
     set_dims_for(g_modes[g_mode_idx], 8);
     install_glyphs();
     md_build(&g_doc, src, len, g_cols);
+  }
+  if (g_doc.line_count == 0) {
+    kbuf_deinit();
+    use_plain_font();
+    clear_fonts();
+    vdp_cls();
+    set_col(MD_BR_YELLOW);
+    printf("Nothing to display in:\n%s\n", path);
+    set_col(MD_WHITE);
+    free(src);
+    vdp_cursor_enable(true);
+    return 1;
   }
   uint16_t top = 0;
   vdp_cls();
