@@ -19,7 +19,7 @@ Formatting is converted into colour and structure that the VDP text screen can h
 | lists `-`, `*`, `+`, `1.` | yellow bullets/numbers, indented |
 | `>` quotes | cyan, indented |
 | `---` / `***` | horizontal line across the width |
-| tables | as plain rows |
+| tables | box-drawn grid with aligned columns (`:--`, `:-:`, `--:` set left/centre/right) |
 
 Text word-wraps automatically to the screen width (80 columns on MOS, wider in the emulator).
 
@@ -39,11 +39,21 @@ Dutch and European accents (`é ë ï ö ü ß à ç ñ °`), and typographic ch
 | space | page down |
 | **F1** | next screen mode (more/less text on screen) |
 | **F2** / Shift+F1 | previous screen mode |
+| **F3** or `i` | toggle inverse: black text on a white background |
 | `m` | next screen mode |
 | `q` or Esc | quit |
 
-The title is shown in the top bar; the position (`1-21/21`) and the active mode (`F1 mode:3`)
-in the status bar.
+The title is shown in the top bar; the position (`1-21/21`), the scroll keys (`PgUp/PgDn`)
+and the function keys (`F1 <mode>`, `F2 prev`, `F3 inv`, `q`) in the status bar. On a
+narrow screen the bar falls back to a shorter form.
+
+### Inverse mode
+
+`F3` (or `i`) turns the whole page white and switches to dark ink, which reads better in
+bright light. Formatting keeps its colour, mapped onto the dark half of the palette so it
+stays legible on white: headings and bold become dark red, quotes and links dark blue,
+code dark green, images dark magenta. Body text becomes black. Bright yellow, bright green
+and bright cyan are not used — they only reach about 1.1–1.4:1 contrast against white.
 
 ## Screen modes
 

@@ -31,6 +31,7 @@ static uint8_t g_fill;     /* columns we paint for chrome; leaves the last cell 
 static uint8_t g_mode_idx;
 static bool g_pretty;      /* true when the pretty fonts are active */
 static bool g_font_api;    /* VDP supports the font API (detected once at start) */
+static bool g_inverse;     /* true: document drawn black on white */
 static char g_title[80];
 static char *g_path;
 static MdDoc g_doc;
@@ -83,6 +84,40 @@ static void settle_vdp(uint8_t expect_rows) {
 
 static void set_col(uint8_t c) {
   vdp_set_text_colour(c);
+}
+
+/* Paper colour for the document area. Colour 7 is only RGB(170,170,170) on the
+   Agon, which reads as grey; colour 15 is true white. */
+static uint8_t paper(void) { return g_inverse ? MD_BR_WHITE : MD_BLACK; }
+
+/* Ink for the document area. In inverse mode the markdown colours are mapped
+   onto the dark half of the palette, the only half that stays readable on
+   white: bright yellow, bright green and bright cyan are almost invisible on
+   paper (1.1:1, 1.4:1, 1.3:1 against white), while dark red (7.8:1), dark blue
+   (13.3:1), dark magenta (6.4:1) and dark green (3.1:1, the best this palette
+   offers for green) remain legible. Both variants of a hue collapse onto the
+   readable one, and white ink becomes black so body text is truly black on
+   white. */
+static uint8_t ink(uint8_t colour) {
+  if (!g_inverse) return colour;
+  switch (colour) {
+    case MD_RED: case MD_BR_RED:
+    case MD_YELLOW: case MD_BR_YELLOW:
+      return MD_RED;              /* headings h1, bold, list bullets */
+    case MD_GREEN: case MD_BR_GREEN:
+      return MD_GREEN;            /* code */
+    case MD_MAGENTA: case MD_BR_MAGENTA:
+      return MD_MAGENTA;          /* images, headings h4 */
+    case MD_BLUE: case MD_BR_BLUE:
+    case MD_CYAN: case MD_BR_CYAN:
+      return MD_BLUE;             /* headings h2, quotes, links */
+    default:
+      return MD_BLACK;            /* body text, table borders */
+  }
+}
+
+static void set_paper(void) {
+  vdp_set_text_bg_colour(paper());
 }
 
 /* Table borders use custom glyphs so the lines connect without gaps. The VDP
@@ -207,6 +242,8 @@ static void apply_mode(uint8_t idx, uint16_t *top) {
   /* Wait until MOS has the new geometry before drawing (see settle_vdp). */
   settle_vdp(g_rows);
   *top = 0;
+  set_col(ink(MD_WHITE));
+  set_paper();
   vdp_cls();
   draw_header();
 }
@@ -221,41 +258,47 @@ static void draw_header(void) {
   uint8_t len = (uint8_t)strlen(line);
   if (len > g_cols) len = g_cols;
   for (uint8_t i = 0; i < g_fill; i++) putch(i < len ? line[i] : ' ');
-  set_col(MD_WHITE);
-  vdp_set_text_bg_colour(MD_BLACK);
+  set_col(ink(MD_WHITE));
+  set_paper();
 }
 
 static void draw_status(uint16_t top, uint16_t total) {
   select_style(MD_STYLE_BODY);
+  /* The bar is a dark strip in the normal view; on white paper it becomes
+     plain black text so the whole page stays white. */
   set_col(MD_BLACK);
-  vdp_set_text_bg_colour(MD_BR_CYAN);
+  vdp_set_text_bg_colour(g_inverse ? MD_BR_WHITE : MD_BR_CYAN);
   vdp_cursor_tab(0, g_status_row);
   uint16_t end = (uint16_t)(top + g_body_rows);
   if (end > total) end = total;
   char line[96];
   const char *mode = g_pretty ? "pretty" : "std";
-  if (g_cols >= 34) {
-    snprintf(line, sizeof(line), " %u-%u/%u  F1 %s  q ",
-             (unsigned)top + 1, (unsigned)end, (unsigned)total, mode);
-  } else {
+  snprintf(line, sizeof(line), " %u-%u/%u  PgUp/PgDn  F1 %s  F2 prev  F3 inv  q ",
+           (unsigned)top + 1, (unsigned)end, (unsigned)total, mode);
+  if (strlen(line) > g_cols) {
+    snprintf(line, sizeof(line), " %u/%u PgUp/Dn F1:%s F3 q ",
+             (unsigned)(top + 1), (unsigned)total, mode);
+  }
+  if (strlen(line) > g_cols) {
     snprintf(line, sizeof(line), " %u/%u F1:%s ",
              (unsigned)(top + 1), (unsigned)total, mode);
   }
   uint8_t len = (uint8_t)strlen(line);
   if (len > g_cols) len = g_cols;
   for (uint8_t i = 0; i < g_fill; i++) putch(i < len ? line[i] : ' ');
-  set_col(MD_WHITE);
-  vdp_set_text_bg_colour(MD_BLACK);
+  set_col(ink(MD_WHITE));
+  set_paper();
 }
 
 static void render_lines(uint16_t top) {
   uint16_t total = g_doc.line_count;
+  set_paper();
   for (uint8_t row = 0; row < g_body_rows; row++) {
     uint16_t li = (uint16_t)(top + row);
     vdp_cursor_tab(0, (uint8_t)(row + 1));
     select_style(MD_STYLE_BODY);
     if (li >= total) {
-      set_col(MD_BR_WHITE);
+      set_col(ink(MD_BR_WHITE));
       for (uint8_t i = 0; i < g_fill; i++) putch(' ');
       continue;
     }
@@ -264,14 +307,14 @@ static void render_lines(uint16_t top) {
     for (uint16_t r = 0; r < l->count; r++) {
       MdRun *run = &g_doc.runs[l->first + r];
       select_style(run->style);
-      set_col(run->colour);
+      set_col(ink(run->colour));
       for (uint16_t k = 0; k < run->len; k++) {
         putch(g_doc.text[run->off + k]);
         used++;
       }
     }
     select_style(MD_STYLE_BODY);
-    set_col(MD_BR_WHITE);
+    set_col(ink(MD_BR_WHITE));
     while (used < g_fill) { putch(' '); used++; }
   }
 }
@@ -329,7 +372,7 @@ static bool has_visible_content(const char *s, uint32_t len) {
 }
 
 enum { K_NONE, K_UP, K_DOWN, K_PGUP, K_PGDN, K_HOME, K_END, K_QUIT, K_OTHER,
-       K_MODE_NEXT, K_MODE_PREV };
+       K_MODE_NEXT, K_MODE_PREV, K_INVERSE };
 
 #define VK_UP 153
 #define VK_DOWN 152
@@ -339,6 +382,7 @@ enum { K_NONE, K_UP, K_DOWN, K_PGUP, K_PGDN, K_HOME, K_END, K_QUIT, K_OTHER,
 #define VK_END 135
 #define VK_F1 159
 #define VK_F2 160
+#define VK_F3 161
 
 static uint8_t g_shift;
 
@@ -352,6 +396,7 @@ static uint8_t classify(uint8_t ascii, uint8_t vkey) {
     case VK_END: return K_END;
     case VK_F1: return g_shift ? K_MODE_PREV : K_MODE_NEXT;
     case VK_F2: return K_MODE_PREV;
+    case VK_F3: return K_INVERSE;
   }
   switch (ascii) {
     case 11: return K_UP;
@@ -363,6 +408,7 @@ static uint8_t classify(uint8_t ascii, uint8_t vkey) {
     case 'g': case 'h': return K_HOME;
     case 'G': case 'e': return K_END;
     case 'm': case 'M': return K_MODE_NEXT;
+    case 'i': case 'I': return K_INVERSE;
     case 'q': case 'Q': case 27: return K_QUIT;
     case 0: return K_NONE;
   }
@@ -425,6 +471,7 @@ static void next_action(uint8_t *out) {
         else if (code == 4 || code == 8) *out = K_END;
         else if (code == 5) *out = K_PGUP;
         else if (code == 6) *out = K_PGDN;
+        else if (code == 13) *out = K_INVERSE;   /* F3 in most terminal emulators */
         else *out = K_OTHER;
         return;
       }
@@ -435,6 +482,7 @@ static void next_action(uint8_t *out) {
       if (a == 'D') { *out = K_PGUP; return; }
       if (a == 'H') { *out = K_HOME; return; }
       if (a == 'F') { *out = K_END; return; }
+      if (a == 'R') { *out = K_INVERSE; return; }     /* F3 (SS3) */
       *out = K_OTHER;
       return;
     }
@@ -465,6 +513,7 @@ int main(int argc, char *argv[]) {
     printf("  Page Up/Down     scroll one page\n");
     printf("  Home/End         top / bottom\n");
     printf("  F1 / F2          next / previous screen mode\n");
+    printf("  F3               toggle black on white\n");
     printf("  q or Esc         quit\n");
     vdp_cursor_enable(true);
     return 1;
@@ -550,6 +599,8 @@ int main(int argc, char *argv[]) {
     return 1;
   }
   uint16_t top = 0;
+  set_col(ink(MD_WHITE));
+  set_paper();
   vdp_cls();
   draw_header();
   render(top);
@@ -566,6 +617,15 @@ int main(int argc, char *argv[]) {
     else if (action == K_PGUP) { top = top > g_body_rows ? (uint16_t)(top - g_body_rows) : 0; }
     else if (action == K_HOME) { top = 0; }
     else if (action == K_END) { top = clamp_top(0xFFFF); }
+    else if (action == K_INVERSE) {
+      g_inverse = !g_inverse;
+      set_col(ink(MD_WHITE));
+      set_paper();
+      vdp_cls();
+      draw_header();
+      render(top);
+      continue;
+    }
     else if (action == K_OTHER) continue;
     else if (action == K_MODE_NEXT || action == K_MODE_PREV) {
       /* Stay at the same spot in the document after re-wrapping. */

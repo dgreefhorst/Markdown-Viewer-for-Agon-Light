@@ -473,25 +473,25 @@ static void begin_line(MdDoc *d) {
   d->break_run = true;
 }
 
-static uint16_t table_width(uint8_t nc, const uint8_t *w) {
+static uint16_t table_width(uint8_t nc, const uint16_t *w) {
   uint16_t total = (uint16_t)nc + 1;
-  for (uint8_t k = 0; k < nc; k++) total += (uint16_t)w[k] + 2;
+  for (uint8_t k = 0; k < nc; k++) total += w[k] + 2;
   return total;
 }
 
 static void table_h(MdDoc *d, uint8_t l, uint8_t r, uint16_t width) {
   begin_line(d);
-  push_char(d, l, MD_CYAN);
-  for (uint16_t k = 0; k + 2 < width; k++) push_char(d, MD_BOX_H, MD_CYAN);
-  push_char(d, r, MD_CYAN);
+  push_char(d, l, MD_BR_WHITE);
+  for (uint16_t k = 0; k + 2 < width; k++) push_char(d, MD_BOX_H, MD_BR_WHITE);
+  push_char(d, r, MD_BR_WHITE);
   close_line(d);
 }
 
 static void table_body(MdDoc *d, const Cell *cells, uint8_t ncell, uint8_t nc,
-                       const uint8_t *w, const uint8_t *align, bool header) {
+                       const uint16_t *w, const uint8_t *align, bool header) {
   uint8_t colour = header ? MD_BR_YELLOW : MD_BR_WHITE;
   begin_line(d);
-  push_char(d, MD_BOX_V, MD_CYAN);
+  push_char(d, MD_BOX_V, MD_BR_WHITE);
   for (uint8_t k = 0; k < nc; k++) {
     uint16_t len = 0;
     if (k < ncell) len = cell_render(&cells[k], colour);
@@ -505,7 +505,7 @@ static void table_body(MdDoc *d, const Cell *cells, uint8_t ncell, uint8_t nc,
     for (uint16_t z = 0; z < len; z++) push_char(d, tch[z], tcol[z]);
     for (uint16_t z = 0; z < right; z++) push_char(d, ' ', 0);
     push_char(d, ' ', 0);
-    push_char(d, MD_BOX_V, MD_CYAN);
+    push_char(d, MD_BOX_V, MD_BR_WHITE);
   }
   close_line(d);
 }
@@ -566,13 +566,12 @@ void md_build(MdDoc *doc, char *src, uint32_t len, uint8_t width) {
         uint8_t nc = hcount > scount ? hcount : scount;
         if (nc == 0) nc = 1;
 
-        uint8_t w[MD_TABLE_MAX_COLS];
+        uint16_t w[MD_TABLE_MAX_COLS];
         uint8_t align[MD_TABLE_MAX_COLS];
         for (uint8_t k = 0; k < MD_TABLE_MAX_COLS; k++) { w[k] = 0; align[k] = 'l'; }
 
         for (uint8_t k = 0; k < hcount; k++) {
-          uint16_t cl = cell_render(&hc[k], MD_BR_YELLOW);
-          w[k] = (uint8_t)cl;
+          w[k] = cell_render(&hc[k], MD_BR_YELLOW);
         }
         for (uint8_t k = 0; k < scount; k++) {
           const char *s = dc[k].s;
@@ -584,23 +583,24 @@ void md_build(MdDoc *doc, char *src, uint32_t len, uint8_t width) {
           else if (r) align[k] = 'r';
         }
 
-        /* Collect body rows, widening columns from their content. */
-        Cell rows[32][MD_TABLE_MAX_COLS];
-        uint8_t nrows = 0;
-        uint32_t ix = (nj < len) ? nj + 1 : len;
-        while (ix < len && nrows < 32) {
+        /* First pass over the body: widen each column from its content. Every
+           row is measured, so the grid is right for tables of any length. */
+        uint32_t body = (nj < len) ? nj + 1 : len;
+        uint32_t ix = body;
+        Cell rc[MD_TABLE_MAX_COLS];
+        while (ix < len) {
           uint32_t jx = line_end(src, len, ix);
           uint32_t nx = trimmed_len(src, ix, jx);
           const char *lx = src + ix;
           if (nx == 0 || !line_has_pipe(lx, nx) || is_table_sep(lx, nx)) break;
-          uint8_t cn = split_cells(lx, nx, rows[nrows]);
-          for (uint8_t k = 0; k < cn; k++) {
-            uint16_t cl = cell_render(&rows[nrows][k], MD_BR_WHITE);
-            if (cl > w[k]) w[k] = (uint8_t)cl;
+          uint8_t cn = split_cells(lx, nx, rc);
+          for (uint8_t k = 0; k < cn && k < nc; k++) {
+            uint16_t cl = cell_render(&rc[k], MD_BR_WHITE);
+            if (cl > w[k]) w[k] = cl;
           }
-          nrows++;
           ix = (jx < len) ? jx + 1 : len;
         }
+        uint32_t body_end = ix;
 
         /* Fit the grid to the screen width. Shrink the widest columns first so
            natural column widths are preserved as much as possible. */
@@ -623,9 +623,17 @@ void md_build(MdDoc *doc, char *src, uint32_t len, uint8_t width) {
         uint16_t tw = table_width(nc, w);
         table_h(doc, MD_BOX_TL, MD_BOX_TR, tw);
         table_body(doc, hc, hcount, nc, w, align, true);
-        for (uint8_t r = 0; r < nrows; r++) {
+        /* Second pass: draw each row with its own cells, so a row with fewer
+           cells leaves the remaining columns empty instead of reusing the
+           previous row's text. */
+        ix = body;
+        while (ix < body_end) {
+          uint32_t jx = line_end(src, len, ix);
+          uint32_t nx = trimmed_len(src, ix, jx);
+          uint8_t cn = split_cells(src + ix, nx, rc);
           table_h(doc, MD_BOX_LT, MD_BOX_RT, tw);
-          table_body(doc, rows[r], MD_TABLE_MAX_COLS, nc, w, align, false);
+          table_body(doc, rc, cn, nc, w, align, false);
+          ix = (jx < len) ? jx + 1 : len;
         }
         table_h(doc, MD_BOX_BL, MD_BOX_BR, tw);
 
