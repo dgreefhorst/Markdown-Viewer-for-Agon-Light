@@ -37,8 +37,13 @@ Dutch and European accents (`é ë ï ö ü ß à ç ñ °`), and typographic ch
 | **F1** | next screen mode (more/less text on screen) |
 | **F2** / Shift+F1 | previous screen mode |
 | **F3** or `i` | toggle inverse: black text on a white background |
+| **F9** or `s` | show / hide the status bar (full screen of text) |
 | `m` | next screen mode |
 | `q` or Esc | quit |
+
+The document starts on the first screen row — there is no title bar. The status bar at the
+bottom shows the position (`1-28/261`) and the keys; F9 hides it, giving the whole screen
+to the text.
 
 ### Inverse mode
 
@@ -99,9 +104,10 @@ Copy `bin/mdview.bin` to the SD card, for example into `/bin`. Then start it fro
 
 ```
 mdview /path/to/file.md
+mdview -v            # prints the version (1.0.1)
 ```
 
-Without an argument it shows the usage instructions.
+Without an argument it shows the usage instructions, headed by the version.
 
 ## Limitations
 

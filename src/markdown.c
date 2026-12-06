@@ -500,11 +500,14 @@ static void table_body(MdDoc *d, const Cell *cells, uint8_t ncell, uint8_t nc,
     uint16_t left = 0, right = pad;
     if (align[k] == 'r') { left = pad; right = 0; }
     else if (align[k] == 'c') { left = (uint16_t)(pad / 2); right = (uint16_t)(pad - left); }
-    push_char(d, ' ', 0);
-    for (uint16_t z = 0; z < left; z++) push_char(d, ' ', 0);
+    /* Padding carries the border colour, not a separate one, so the frame and
+       the gaps around a cell become a single run instead of one run per cell.
+       A table row otherwise costs ~20 VDU colour switches. */
+    push_char(d, ' ', MD_BR_WHITE);
+    for (uint16_t z = 0; z < left; z++) push_char(d, ' ', MD_BR_WHITE);
     for (uint16_t z = 0; z < len; z++) push_char(d, tch[z], tcol[z]);
-    for (uint16_t z = 0; z < right; z++) push_char(d, ' ', 0);
-    push_char(d, ' ', 0);
+    for (uint16_t z = 0; z < right; z++) push_char(d, ' ', MD_BR_WHITE);
+    push_char(d, ' ', MD_BR_WHITE);
     push_char(d, MD_BOX_V, MD_BR_WHITE);
   }
   close_line(d);

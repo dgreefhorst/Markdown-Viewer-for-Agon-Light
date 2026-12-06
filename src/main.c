@@ -10,6 +10,7 @@
 #include "font_pretty.h"
 
 #define MAX_FILE_SIZE (110000u)
+#define MDVIEW_VERSION "1.0.1"
 
 /* Text modes worth cycling through. The last entry is the "pretty" mode:
    mode 0 (640x480, 16 colours) combined with custom 8x16 fonts. */
@@ -26,15 +27,22 @@ static const uint8_t g_modes[] = { 0, 3, 0 };
 static uint8_t g_cols;
 static uint8_t g_rows;
 static uint8_t g_body_rows;
-static uint8_t g_status_row;
+static uint8_t g_body_top;   /* first row of the document area */
 static uint8_t g_fill;     /* columns we paint for chrome; leaves the last cell untouched */
 static uint8_t g_mode_idx;
 static bool g_pretty;      /* true when the pretty fonts are active */
 static bool g_font_api;    /* VDP supports the font API (detected once at start) */
 static bool g_inverse;     /* true: document drawn black on white */
-static char g_title[80];
+static bool g_show_status = true; /* false when the status bar is hidden with F9 */
 static char *g_path;
 static MdDoc g_doc;
+
+/* Lay out the screen. There is no title bar: the document starts on the first
+   row, so hiding the status bar gives a full screen of text. */
+static void layout(void) {
+  g_body_top = 0;
+  g_body_rows = g_show_status ? (uint8_t)(g_rows - 1) : g_rows;
+}
 
 static void get_screen_dims(void) {
   uint8_t cols = getsysvar_scrCols();
@@ -43,8 +51,7 @@ static void get_screen_dims(void) {
   if (rows < 8 || rows == 0xFF) rows = 25;
   g_cols = (uint8_t)(cols - 1);
   g_rows = rows;
-  g_body_rows = (uint8_t)(rows - 2);
-  g_status_row = (uint8_t)(rows - 1);
+  layout();
 }
 
 /* Set the text grid from the active screen mode and glyph height. We do not
@@ -61,8 +68,7 @@ static void set_dims_for(uint8_t mode, uint8_t cell_h) {
   g_cols = (uint8_t)(640 / 8 - 1);   /* 80 columns, drop the last for wrapping */
   g_fill = g_cols;                   /* never write the final column (keeps the right margin clear) */
   g_rows = rows;
-  g_body_rows = (uint8_t)(rows - 2);
-  g_status_row = (uint8_t)(rows - 1);
+  layout();
 }
 
 /* Block until MOS has actually recorded the new text geometry. Asking the VDP
@@ -82,7 +88,24 @@ static void settle_vdp(uint8_t expect_rows) {
   }
 }
 
+/* The VDP font-select and colour commands are round trips over the serial
+   link, and a full redraw issues one per run (thousands per screen). Almost
+   all of them repeat the current value, so both are cached here and only sent
+   when they actually change. Any VDU command that resets text state (mode
+   change, or a drawn line in the chrome) must invalidate the cache. */
+static int g_cur_font = -2;   /* -2 = unknown */
+static int g_cur_col = -1;
+static int g_cur_paper = -1;
+
+static void invalidate_text_state(void) {
+  g_cur_font = -2;
+  g_cur_col = -1;
+  g_cur_paper = -1;
+}
+
 static void set_col(uint8_t c) {
+  if (g_cur_col == (int)c) return;
+  g_cur_col = (int)c;
   vdp_set_text_colour(c);
 }
 
@@ -117,7 +140,10 @@ static uint8_t ink(uint8_t colour) {
 }
 
 static void set_paper(void) {
-  vdp_set_text_bg_colour(paper());
+  uint8_t p = paper();
+  if (g_cur_paper == (int)p) return;
+  g_cur_paper = (int)p;
+  vdp_set_text_bg_colour(p);
 }
 
 /* Table borders use custom glyphs so the lines connect without gaps. The VDP
@@ -145,7 +171,6 @@ static void install_glyphs(void) {
 static char *g_src;
 static uint32_t g_src_len;
 
-static void draw_header(void);
 static void render(uint16_t top);
 static uint16_t clamp_top(uint16_t top);
 
@@ -203,23 +228,35 @@ static void enable_pretty(void) {
   load_font(FB_ITAL, MD_FONT_ITAL, 8, 16, 12);
   load_font(FB_HEAD_T, MD_FONT_HEAD_T, 8, 16, 12);
   load_font(FB_HEAD_B, MD_FONT_HEAD_B, 8, 16, 12);
+  g_cur_font = -2;
   vdp_font_select(FB_BODY, 0);
+  g_cur_font = FB_BODY;
   g_pretty = true;
   set_dims_for(0, 16);
 }
 
+/* Select the font for a run style. A table row has a run per cell fragment, so
+   a redraw asked for the same font hundreds of times per screen; only forward
+   the request when it differs from the one already selected. */
 static void select_style(uint8_t style) {
   if (!g_pretty) return;
+  int font;
   switch (style) {
-    case MD_STYLE_ITAL:   vdp_font_select(FB_ITAL, 0); break;
-    case MD_STYLE_HEAD_T: vdp_font_select(FB_HEAD_T, 0); break;
-    case MD_STYLE_HEAD_B: vdp_font_select(FB_HEAD_B, 0); break;
-    default:              vdp_font_select(FB_BODY, 0); break;
+    case MD_STYLE_ITAL:   font = FB_ITAL;   break;
+    case MD_STYLE_HEAD_T: font = FB_HEAD_T; break;
+    case MD_STYLE_HEAD_B: font = FB_HEAD_B; break;
+    default:              font = FB_BODY;   break;
   }
+  if (g_cur_font == font) return;
+  g_cur_font = font;
+  vdp_font_select(font, 0);
 }
 
 static void use_plain_font(void) {
-  if (g_pretty) vdp_font_select(-1, 0);
+  if (g_pretty) {
+    vdp_font_select(-1, 0);
+    g_cur_font = -1;
+  }
 }
 
 static void apply_mode(uint8_t idx, uint16_t *top) {
@@ -229,6 +266,9 @@ static void apply_mode(uint8_t idx, uint16_t *top) {
   g_pretty = false;
   g_mode_idx = idx;
   vdp_mode(g_modes[idx]);
+  /* A mode change resets the VDP text state, so the cached font/colour are no
+     longer what the VDP is using. */
+  invalidate_text_state();
 
   if (idx == PRETTY_MODE_IDX && g_font_api) {
     enable_pretty();
@@ -245,38 +285,26 @@ static void apply_mode(uint8_t idx, uint16_t *top) {
   set_col(ink(MD_WHITE));
   set_paper();
   vdp_cls();
-  draw_header();
-}
-
-static void draw_header(void) {
-  select_style(MD_STYLE_BODY);
-  set_col(MD_BLACK);
-  vdp_set_text_bg_colour(MD_BR_WHITE);
-  vdp_cursor_tab(0, 0);
-  char line[96];
-  snprintf(line, sizeof(line), " %s ", g_title);
-  uint8_t len = (uint8_t)strlen(line);
-  if (len > g_cols) len = g_cols;
-  for (uint8_t i = 0; i < g_fill; i++) putch(i < len ? line[i] : ' ');
-  set_col(ink(MD_WHITE));
-  set_paper();
 }
 
 static void draw_status(uint16_t top, uint16_t total) {
+  if (!g_show_status) return;
   select_style(MD_STYLE_BODY);
   /* The bar is a dark strip in the normal view; on white paper it becomes
      plain black text so the whole page stays white. */
   set_col(MD_BLACK);
-  vdp_set_text_bg_colour(g_inverse ? MD_BR_WHITE : MD_BR_CYAN);
-  vdp_cursor_tab(0, g_status_row);
+  uint8_t bar = g_inverse ? MD_BR_WHITE : MD_BR_CYAN;
+  g_cur_paper = bar;
+  vdp_set_text_bg_colour(bar);
+  vdp_cursor_tab(0, (uint8_t)(g_rows - 1));
   uint16_t end = (uint16_t)(top + g_body_rows);
   if (end > total) end = total;
   char line[96];
   const char *mode = g_pretty ? "pretty" : "std";
-  snprintf(line, sizeof(line), " %u-%u/%u  PgUp/PgDn  F1 %s  F2 prev  F3 inv  q ",
+  snprintf(line, sizeof(line), " %u-%u/%u  PgUp/Dn  F1 %s  F3 inv  F9 bar  q ",
            (unsigned)top + 1, (unsigned)end, (unsigned)total, mode);
   if (strlen(line) > g_cols) {
-    snprintf(line, sizeof(line), " %u/%u PgUp/Dn F1:%s F3 q ",
+    snprintf(line, sizeof(line), " %u/%u PgUp/Dn F1:%s F3 inv F9 q ",
              (unsigned)(top + 1), (unsigned)total, mode);
   }
   if (strlen(line) > g_cols) {
@@ -295,7 +323,7 @@ static void render_lines(uint16_t top) {
   set_paper();
   for (uint8_t row = 0; row < g_body_rows; row++) {
     uint16_t li = (uint16_t)(top + row);
-    vdp_cursor_tab(0, (uint8_t)(row + 1));
+    vdp_cursor_tab(0, (uint8_t)(row + g_body_top));
     select_style(MD_STYLE_BODY);
     if (li >= total) {
       set_col(ink(MD_BR_WHITE));
@@ -341,18 +369,6 @@ static char *read_file(const char *path, uint32_t *out_len) {
   return buf;
 }
 
-static void copy_title(const char *path) {
-  const char *base = path;
-  for (const char *p = path; *p; p++) if (*p == '/' || *p == '\\') base = p + 1;
-  uint8_t n = 0;
-  while (base[n] && n < 24) { g_title[n] = base[n]; n++; }
-  if (base[n] && n >= 24) {
-    g_title[21] = '.'; g_title[22] = '.'; g_title[23] = '.';
-    n = 24;
-  }
-  g_title[n] = '\0';
-}
-
 static uint16_t clamp_top(uint16_t top) {
   if (g_doc.line_count <= g_body_rows) return 0;
   uint16_t max_top = (uint16_t)(g_doc.line_count - g_body_rows);
@@ -372,7 +388,7 @@ static bool has_visible_content(const char *s, uint32_t len) {
 }
 
 enum { K_NONE, K_UP, K_DOWN, K_PGUP, K_PGDN, K_HOME, K_END, K_QUIT, K_OTHER,
-       K_MODE_NEXT, K_MODE_PREV, K_INVERSE };
+       K_MODE_NEXT, K_MODE_PREV, K_INVERSE, K_STATUS };
 
 #define VK_UP 153
 #define VK_DOWN 152
@@ -383,6 +399,7 @@ enum { K_NONE, K_UP, K_DOWN, K_PGUP, K_PGDN, K_HOME, K_END, K_QUIT, K_OTHER,
 #define VK_F1 159
 #define VK_F2 160
 #define VK_F3 161
+#define VK_F9 167
 
 static uint8_t g_shift;
 
@@ -397,6 +414,7 @@ static uint8_t classify(uint8_t ascii, uint8_t vkey) {
     case VK_F1: return g_shift ? K_MODE_PREV : K_MODE_NEXT;
     case VK_F2: return K_MODE_PREV;
     case VK_F3: return K_INVERSE;
+    case VK_F9: return K_STATUS;
   }
   switch (ascii) {
     case 11: return K_UP;
@@ -409,6 +427,7 @@ static uint8_t classify(uint8_t ascii, uint8_t vkey) {
     case 'G': case 'e': return K_END;
     case 'm': case 'M': return K_MODE_NEXT;
     case 'i': case 'I': return K_INVERSE;
+    case 's': case 'S': return K_STATUS;
     case 'q': case 'Q': case 27: return K_QUIT;
     case 0: return K_NONE;
   }
@@ -472,6 +491,7 @@ static void next_action(uint8_t *out) {
         else if (code == 5) *out = K_PGUP;
         else if (code == 6) *out = K_PGDN;
         else if (code == 13) *out = K_INVERSE;   /* F3 in most terminal emulators */
+        else if (code == 20) *out = K_STATUS;    /* F9 */
         else *out = K_OTHER;
         return;
       }
@@ -503,9 +523,17 @@ int main(int argc, char *argv[]) {
 
   const char *path = (argc > 1) ? argv[1] : NULL;
 
+  if (path && (!strcmp(path, "-v") || !strcmp(path, "--version"))) {
+    set_col(MD_BR_YELLOW);
+    printf("mdview %s\n", MDVIEW_VERSION);
+    set_col(MD_WHITE);
+    vdp_cursor_enable(true);
+    return 0;
+  }
+
   if (!path) {
     set_col(MD_BR_YELLOW);
-    printf("mdview - Markdown viewer for Agon\n\n");
+    printf("mdview %s - Markdown viewer for Agon\n\n", MDVIEW_VERSION);
     set_col(MD_WHITE);
     printf("Usage: mdview <file.md>\n\n");
     printf("Keys:\n");
@@ -514,12 +542,12 @@ int main(int argc, char *argv[]) {
     printf("  Home/End         top / bottom\n");
     printf("  F1 / F2          next / previous screen mode\n");
     printf("  F3               toggle black on white\n");
+    printf("  F9               show / hide the status bar\n");
     printf("  q or Esc         quit\n");
     vdp_cursor_enable(true);
     return 1;
   }
 
-  copy_title(path);
   g_path = (char *)path;
   uint32_t len = 0;
   char *src = read_file(path, &len);
@@ -565,6 +593,7 @@ int main(int argc, char *argv[]) {
 
   clear_fonts();
   vdp_mode(0);
+  invalidate_text_state();
   g_mode_idx = PRETTY_MODE_IDX;
   g_pretty = true;
   enable_pretty();
@@ -602,7 +631,6 @@ int main(int argc, char *argv[]) {
   set_col(ink(MD_WHITE));
   set_paper();
   vdp_cls();
-  draw_header();
   render(top);
 
   while (true) {
@@ -622,7 +650,14 @@ int main(int argc, char *argv[]) {
       set_col(ink(MD_WHITE));
       set_paper();
       vdp_cls();
-      draw_header();
+      render(top);
+      continue;
+    }
+    else if (action == K_STATUS) {
+      g_show_status = !g_show_status;
+      layout();
+      top = clamp_top(top);
+      vdp_cls();
       render(top);
       continue;
     }

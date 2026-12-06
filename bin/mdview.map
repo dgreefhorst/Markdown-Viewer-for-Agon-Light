@@ -54,6 +54,8 @@ Archive member included to satisfy reference by file (symbol)
                               obj/main.o (_putch)
 /Users/dgreefhorst/agondev/lib/libagon.a(atol.o)
                               obj/main.o (_atoi)
+/Users/dgreefhorst/agondev/lib/libagon.a(strcmp.o)
+                              obj/main.o (_strcmp)
 /Users/dgreefhorst/agondev/lib/libagon.a(strncmp.o)
                               obj/markdown.o (_strncmp)
 /Users/dgreefhorst/agondev/lib/libagon.a(malloc.c.o)
@@ -209,230 +211,232 @@ Linker script and memory map
                 0x00040197                _parse_option
                 0x00040197                _parse_params
 
-.text           0x000401e1     0x7cc4
+.text           0x000401e1     0x7cf6
  *(.text)
- .text          0x000401e1     0x4264 obj/markdown.o
+ .text          0x000401e1     0x426c obj/markdown.o
                 0x000401e1                _md_doc_init
                 0x00040225                _md_build
-                0x00042d2c                _md_expand_headings
-                0x00043010                _md_utf8_to_agon
- .text          0x00044445     0x1296 obj/main.o
-                0x00044445                _main
- .text          0x000456db      0x130 /Users/dgreefhorst/agondev/lib/libagon.a(fopen.o)
-                0x000456db                _fopen
-                0x000457a0                ___fmodeflags
- .text          0x0004580b      0x130 /Users/dgreefhorst/agondev/lib/libagon.a(fseek.o)
-                0x0004580b                _fseek
- .text          0x0004593b        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(errno.o)
- .text          0x0004593b      0x130 /Users/dgreefhorst/agondev/lib/libagon.a(fread.o)
-                0x0004593b                _fread
- .text          0x00045a6b       0x3d /Users/dgreefhorst/agondev/lib/libagon.a(ftell.o)
-                0x00045a6b                _ftell
- .text          0x00045aa8     0x1382 /Users/dgreefhorst/agondev/lib/libagon.a(nanoprintf.o)
-                0x00045aa8                _npf_vpprintf
-                0x00046bd1                _npf_pprintf
-                0x00046bf9                _npf_snprintf
-                0x00046c21                _npf_vsnprintf
-                0x00046cdf                _vprintf
-                0x00046d0f                _printf
-                0x00046d2e                _fprintf
-                0x00046d51                _vfprintf
-                0x00046d86                _vsprintf
-                0x00046da5                _vsnprintf
-                0x00046dd9                _sprintf
-                0x00046e02                _snprintf
- .text          0x00046e2a       0x44 /Users/dgreefhorst/agondev/lib/libagon.a(fclose.o)
-                0x00046e2a                _fclose
- .text          0x00046e6e       0x5e /Users/dgreefhorst/agondev/lib/libagon.a(files.o)
-                0x00046e6e                __stdio_init
- .text          0x00046ecc       0x25 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_cursor_enable.o)
-                0x00046ecc                _vdp_cursor_enable
- .text          0x00046ef1       0x48 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_font_create.o)
-                0x00046ef1                _vdp_font_create
- .text          0x00046f39       0x3e /Users/dgreefhorst/agondev/lib/libagon.a(vdp_font_select.o)
-                0x00046f39                _vdp_font_select
- .text          0x00046f77       0x56 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_adv_write_block_data.o)
-                0x00046f77                _vdp_adv_write_block_data
- .text          0x00046fcd       0x48 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_get_scr_dims.o)
-                0x00046fcd                _vdp_get_scr_dims
- .text          0x00047015       0x17 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_clear_screen.o)
-                0x00047015                _vdp_clear_screen
- .text          0x0004702c       0x27 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_font_delete.o)
-                0x0004702c                _vdp_font_delete
- .text          0x00047053       0xb4 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_redefine_character.o)
-                0x00047053                _vdp_redefine_character
- .text          0x00047107       0x27 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_adv_clear_buffer.o)
-                0x00047107                _vdp_adv_clear_buffer
- .text          0x0004712e       0x23 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_set_text_colour.o)
-                0x0004712e                _vdp_set_text_colour
- .text          0x00047151       0x25 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_set_text_bg_colour.o)
-                0x00047151                _vdp_set_text_bg_colour
- .text          0x00047176       0x2a /Users/dgreefhorst/agondev/lib/libagon.a(vdp_cursor_tab.o)
-                0x00047176                _vdp_cursor_tab
- .text          0x000471a0       0x3a /Users/dgreefhorst/agondev/lib/libagon.a(vdp_mode.o)
-                0x000471a0                _vdp_mode
- .text          0x000471da       0x68 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_redefine_character_special.o)
-                0x000471da                _vdp_redefine_character_special
- .text          0x00047242       0x40 /Users/dgreefhorst/agondev/lib/libagon.a(timer.o)
-                0x00047242                _delay
- .text          0x00047282       0xcd /Users/dgreefhorst/agondev/lib/libagon.a(keyboard.o)
-                0x00047282                _kbuf_init
-                0x000472ad                _kbuf_deinit
-                0x000472c4                _kbuf_poll_event
-                0x00047346                _kbuf_clear
- .text          0x0004734f       0xbd /Users/dgreefhorst/agondev/lib/libagon.a(free.c.o)
-                0x0004734f                _free
- .text          0x0004740c        0x7 /Users/dgreefhorst/agondev/lib/libagon.a(putch.o)
-                0x0004740c                _putch
-                0x0004740c                __putch
- .text          0x00047413       0x13 /Users/dgreefhorst/agondev/lib/libagon.a(atol.o)
-                0x00047413                _atoi
-                0x00047413                _atol
- .text          0x00047426       0x2c /Users/dgreefhorst/agondev/lib/libagon.a(strncmp.o)
-                0x00047426                _strncmp
- .text          0x00047452       0x9f /Users/dgreefhorst/agondev/lib/libagon.a(malloc.c.o)
-                0x00047452                _malloc
- .text          0x000474f1       0x22 /Users/dgreefhorst/agondev/lib/libagon.a(sbrk.o)
-                0x000474f1                _sbrk
- .text          0x00047513       0x11 /Users/dgreefhorst/agondev/lib/libagon.a(putchar.o)
-                0x00047513                _putchar
- .text          0x00047524       0x1f /Users/dgreefhorst/agondev/lib/libagon.a(strchr.o)
-                0x00047524                _strchr
- .text          0x00047543       0x2c /Users/dgreefhorst/agondev/lib/libagon.a(puts.o)
-                0x00047543                _puts
- .text          0x0004756f       0x11 /Users/dgreefhorst/agondev/lib/libagon.a(strlen.o)
-                0x0004756f                _strlen
- .text          0x00047580       0x2c /Users/dgreefhorst/agondev/lib/libagon.a(crt0.o)
-                0x00047580                _atexit
-                0x00047580                _on_exit
- .text          0x000475ac        0x9 /Users/dgreefhorst/agondev/lib/libagon.a(mos_getsysvar_scrMode.o)
-                0x000475ac                _getsysvar_scrMode
- .text          0x000475b5        0xa /Users/dgreefhorst/agondev/lib/libagon.a(mos_getfil.o)
-                0x000475b5                _mos_getfil
- .text          0x000475bf        0x9 /Users/dgreefhorst/agondev/lib/libagon.a(mos_fclose.o)
-                0x000475bf                _mos_fclose
- .text          0x000475c8        0x9 /Users/dgreefhorst/agondev/lib/libagon.a(mos_feof.o)
-                0x000475c8                _mos_feof
- .text          0x000475d1        0x9 /Users/dgreefhorst/agondev/lib/libagon.a(mos_getsysvar_scrCols.o)
-                0x000475d1                _getsysvar_scrCols
- .text          0x000475da       0x16 /Users/dgreefhorst/agondev/lib/libagon.a(mos_fopen.o)
-                0x000475da                _mos_fopen
- .text          0x000475f0        0x9 /Users/dgreefhorst/agondev/lib/libagon.a(mos_getsysvar_scrRows.o)
-                0x000475f0                _getsysvar_scrRows
- .text          0x000475f9       0x1d /Users/dgreefhorst/agondev/lib/libagon.a(mos_flseek.o)
-                0x000475f9                _mos_flseek
- .text          0x00047616       0x1a /Users/dgreefhorst/agondev/lib/libagon.a(mos_fread.o)
-                0x00047616                _mos_fread
- .text          0x00047630       0x17 /Users/dgreefhorst/agondev/lib/libagon.a(mos_puts.o)
-                0x00047630                _mos_puts
- .text          0x00047647       0x16 /Users/dgreefhorst/agondev/lib/libagon.a(mos_setkbvector.o)
-                0x00047647                _mos_setkbvector
- .text          0x0004765d       0x10 /Users/dgreefhorst/agondev/lib/libagon.a(ldivu.o)
-                0x0004765d                __ldivu
- .text          0x0004766d        0xb /Users/dgreefhorst/agondev/lib/libagon.a(lcmpzero.o)
-                0x0004766d                __lcmpzero
- .text          0x00047678        0xd /Users/dgreefhorst/agondev/lib/libagon.a(sshru.o)
-                0x00047678                __sshru
- .text          0x00047685        0xd /Users/dgreefhorst/agondev/lib/libagon.a(lnot.o)
-                0x00047685                __lnot
- .text          0x00047692        0x8 /Users/dgreefhorst/agondev/lib/libagon.a(sdivu.o)
-                0x00047692                __sdivu
- .text          0x0004769a       0x1b /Users/dgreefhorst/agondev/lib/libagon.a(lshrs.o)
-                0x0004769a                __lshrs
-                0x000476a6                __lshrs.hijack_lshru
- .text          0x000476b5        0xd /Users/dgreefhorst/agondev/lib/libagon.a(lneg.o)
-                0x000476b5                __lneg
- .text          0x000476c2        0x7 /Users/dgreefhorst/agondev/lib/libagon.a(sremu.o)
-                0x000476c2                __sremu
- .text          0x000476c9       0x24 /Users/dgreefhorst/agondev/lib/libagon.a(ldvrmu.o)
-                0x000476c9                __ldvrmu
- .text          0x000476ed        0x9 /Users/dgreefhorst/agondev/lib/libagon.a(sand.o)
-                0x000476ed                __sand
- .text          0x000476f6       0x10 /Users/dgreefhorst/agondev/lib/libagon.a(sdvrmu.o)
-                0x000476f6                __sdvrmu
- .text          0x00047706       0x5c /Users/dgreefhorst/agondev/lib/libagon.a(lmulu.o)
-                0x00047706                __lmuls
-                0x00047706                __lmulu
- .text          0x00047762       0x26 /Users/dgreefhorst/agondev/lib/libagon.a(ishl.o)
-                0x00047762                __sshl
-                0x00047762                __ishl
- .text          0x00047788       0x10 /Users/dgreefhorst/agondev/lib/libagon.a(lshru.o)
-                0x00047788                __lshru
- .text          0x00047798       0x1d /Users/dgreefhorst/agondev/lib/libagon.a(fpcmp.o)
-                0x00047798                __fcmp
- .text          0x000477b5        0xb /Users/dgreefhorst/agondev/lib/libagon.a(frameset0.o)
-                0x000477b5                __frameset0
- .text          0x000477c0       0x18 /Users/dgreefhorst/agondev/lib/libagon.a(idvrmu.o)
-                0x000477c0                __idvrmu
-                0x000477c4                __idvrmu.hijack_a_iters_ude_dividend
- .text          0x000477d8        0xd /Users/dgreefhorst/agondev/lib/libagon.a(lcmps.o)
-                0x000477d8                __lcmps
- .text          0x000477e5       0x30 /Users/dgreefhorst/agondev/lib/libagon.a(imulu.o)
-                0x000477e5                __imuls
-                0x000477e5                __imulu
- .text          0x00047815        0xd /Users/dgreefhorst/agondev/lib/libagon.a(lshl.o)
-                0x00047815                __lshl
- .text          0x00047822        0x8 /Users/dgreefhorst/agondev/lib/libagon.a(lcmpu.o)
-                0x00047822                __lcmpu
- .text          0x0004782a       0x41 /Users/dgreefhorst/agondev/lib/libagon.a(ishrs.o)
-                0x0004782a                __ishru
-                0x0004782f                __ishrs
- .text          0x0004786b        0xf /Users/dgreefhorst/agondev/lib/libagon.a(setflag.o)
-                0x0004786b                __setflag
- .text          0x0004787a        0x1 /Users/dgreefhorst/agondev/lib/libagon.a(indcallhl.o)
-                0x0004787a                __indcallhl
- .text          0x0004787b       0x1c /Users/dgreefhorst/agondev/lib/libagon.a(and.o)
-                0x0004787b                __land
-                0x00047880                __iand
-                0x00047881                __iand.hijack_land
- .text          0x00047897        0x6 /Users/dgreefhorst/agondev/lib/libagon.a(ladd.o)
-                0x00047897                __ladd
- .text          0x0004789d        0xa /Users/dgreefhorst/agondev/lib/libagon.a(bshru.o)
-                0x0004789d                __bshru
- .text          0x000478a7        0xe /Users/dgreefhorst/agondev/lib/libagon.a(frameset.o)
-                0x000478a7                __frameset
- .text          0x000478b5       0x1b /Users/dgreefhorst/agondev/lib/libagon.a(xor.o)
-                0x000478b5                __lxor
-                0x000478b9                __ixor
- .text          0x000478d0        0xa /Users/dgreefhorst/agondev/lib/libagon.a(lsub.o)
-                0x000478d0                __lsub
- .text          0x000478da        0x8 /Users/dgreefhorst/agondev/lib/libagon.a(idivu.o)
-                0x000478da                __idivu
- .text          0x000478e2      0x2b2 /Users/dgreefhorst/agondev/lib/libagon.a(strtol.o)
-                0x000478e2                _strtol
- .text          0x00047b94      0x14d /Users/dgreefhorst/agondev/lib/libagon.a(fgetc.o)
-                0x00047b94                _fgetc
- .text          0x00047ce1       0xac /Users/dgreefhorst/agondev/lib/libagon.a(console_input.o)
-                0x00047ce1                ___console_discard
-                0x00047ced                ___console_getc
- .text          0x00047d8d       0xb6 /Users/dgreefhorst/agondev/lib/libagon.a(fputc.o)
-                0x00047d8d                _fputc
-                0x00047e1d                _fput_char
- .text          0x00047e43        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_vdu.o)
- .text          0x00047e43        0xe /Users/dgreefhorst/agondev/lib/libagon.a(isalpha.o)
-                0x00047e43                _isalpha
- .text          0x00047e51        0xb /Users/dgreefhorst/agondev/lib/libagon.a(isupper.o)
-                0x00047e51                _isupper
- .text          0x00047e5c        0xf /Users/dgreefhorst/agondev/lib/libagon.a(isspace.o)
-                0x00047e5c                _isspace
- .text          0x00047e6b        0xb /Users/dgreefhorst/agondev/lib/libagon.a(isdigit.o)
-                0x00047e6b                _isdigit
- .text          0x00047e76       0x16 /Users/dgreefhorst/agondev/lib/libagon.a(mos_fputc.o)
-                0x00047e76                _mos_fputc
- .text          0x00047e8c       0x19 /Users/dgreefhorst/agondev/lib/libagon.a(mos_editline.o)
-                0x00047e8c                _mos_editline
+                0x00042d34                _md_expand_headings
+                0x00043018                _md_utf8_to_agon
+ .text          0x0004444d     0x12a7 obj/main.o
+                0x0004444d                _main
+ .text          0x000456f4      0x130 /Users/dgreefhorst/agondev/lib/libagon.a(fopen.o)
+                0x000456f4                _fopen
+                0x000457b9                ___fmodeflags
+ .text          0x00045824      0x130 /Users/dgreefhorst/agondev/lib/libagon.a(fseek.o)
+                0x00045824                _fseek
+ .text          0x00045954        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(errno.o)
+ .text          0x00045954      0x130 /Users/dgreefhorst/agondev/lib/libagon.a(fread.o)
+                0x00045954                _fread
+ .text          0x00045a84       0x3d /Users/dgreefhorst/agondev/lib/libagon.a(ftell.o)
+                0x00045a84                _ftell
+ .text          0x00045ac1     0x1382 /Users/dgreefhorst/agondev/lib/libagon.a(nanoprintf.o)
+                0x00045ac1                _npf_vpprintf
+                0x00046bea                _npf_pprintf
+                0x00046c12                _npf_snprintf
+                0x00046c3a                _npf_vsnprintf
+                0x00046cf8                _vprintf
+                0x00046d28                _printf
+                0x00046d47                _fprintf
+                0x00046d6a                _vfprintf
+                0x00046d9f                _vsprintf
+                0x00046dbe                _vsnprintf
+                0x00046df2                _sprintf
+                0x00046e1b                _snprintf
+ .text          0x00046e43       0x44 /Users/dgreefhorst/agondev/lib/libagon.a(fclose.o)
+                0x00046e43                _fclose
+ .text          0x00046e87       0x5e /Users/dgreefhorst/agondev/lib/libagon.a(files.o)
+                0x00046e87                __stdio_init
+ .text          0x00046ee5       0x25 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_cursor_enable.o)
+                0x00046ee5                _vdp_cursor_enable
+ .text          0x00046f0a       0x48 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_font_create.o)
+                0x00046f0a                _vdp_font_create
+ .text          0x00046f52       0x3e /Users/dgreefhorst/agondev/lib/libagon.a(vdp_font_select.o)
+                0x00046f52                _vdp_font_select
+ .text          0x00046f90       0x56 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_adv_write_block_data.o)
+                0x00046f90                _vdp_adv_write_block_data
+ .text          0x00046fe6       0x48 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_get_scr_dims.o)
+                0x00046fe6                _vdp_get_scr_dims
+ .text          0x0004702e       0x17 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_clear_screen.o)
+                0x0004702e                _vdp_clear_screen
+ .text          0x00047045       0x27 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_font_delete.o)
+                0x00047045                _vdp_font_delete
+ .text          0x0004706c       0xb4 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_redefine_character.o)
+                0x0004706c                _vdp_redefine_character
+ .text          0x00047120       0x27 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_adv_clear_buffer.o)
+                0x00047120                _vdp_adv_clear_buffer
+ .text          0x00047147       0x23 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_set_text_colour.o)
+                0x00047147                _vdp_set_text_colour
+ .text          0x0004716a       0x25 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_set_text_bg_colour.o)
+                0x0004716a                _vdp_set_text_bg_colour
+ .text          0x0004718f       0x2a /Users/dgreefhorst/agondev/lib/libagon.a(vdp_cursor_tab.o)
+                0x0004718f                _vdp_cursor_tab
+ .text          0x000471b9       0x3a /Users/dgreefhorst/agondev/lib/libagon.a(vdp_mode.o)
+                0x000471b9                _vdp_mode
+ .text          0x000471f3       0x68 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_redefine_character_special.o)
+                0x000471f3                _vdp_redefine_character_special
+ .text          0x0004725b       0x40 /Users/dgreefhorst/agondev/lib/libagon.a(timer.o)
+                0x0004725b                _delay
+ .text          0x0004729b       0xcd /Users/dgreefhorst/agondev/lib/libagon.a(keyboard.o)
+                0x0004729b                _kbuf_init
+                0x000472c6                _kbuf_deinit
+                0x000472dd                _kbuf_poll_event
+                0x0004735f                _kbuf_clear
+ .text          0x00047368       0xbd /Users/dgreefhorst/agondev/lib/libagon.a(free.c.o)
+                0x00047368                _free
+ .text          0x00047425        0x7 /Users/dgreefhorst/agondev/lib/libagon.a(putch.o)
+                0x00047425                _putch
+                0x00047425                __putch
+ .text          0x0004742c       0x13 /Users/dgreefhorst/agondev/lib/libagon.a(atol.o)
+                0x0004742c                _atoi
+                0x0004742c                _atol
+ .text          0x0004743f       0x19 /Users/dgreefhorst/agondev/lib/libagon.a(strcmp.o)
+                0x0004743f                _strcmp
+ .text          0x00047458       0x2c /Users/dgreefhorst/agondev/lib/libagon.a(strncmp.o)
+                0x00047458                _strncmp
+ .text          0x00047484       0x9f /Users/dgreefhorst/agondev/lib/libagon.a(malloc.c.o)
+                0x00047484                _malloc
+ .text          0x00047523       0x22 /Users/dgreefhorst/agondev/lib/libagon.a(sbrk.o)
+                0x00047523                _sbrk
+ .text          0x00047545       0x11 /Users/dgreefhorst/agondev/lib/libagon.a(putchar.o)
+                0x00047545                _putchar
+ .text          0x00047556       0x1f /Users/dgreefhorst/agondev/lib/libagon.a(strchr.o)
+                0x00047556                _strchr
+ .text          0x00047575       0x2c /Users/dgreefhorst/agondev/lib/libagon.a(puts.o)
+                0x00047575                _puts
+ .text          0x000475a1       0x11 /Users/dgreefhorst/agondev/lib/libagon.a(strlen.o)
+                0x000475a1                _strlen
+ .text          0x000475b2       0x2c /Users/dgreefhorst/agondev/lib/libagon.a(crt0.o)
+                0x000475b2                _atexit
+                0x000475b2                _on_exit
+ .text          0x000475de        0x9 /Users/dgreefhorst/agondev/lib/libagon.a(mos_getsysvar_scrMode.o)
+                0x000475de                _getsysvar_scrMode
+ .text          0x000475e7        0xa /Users/dgreefhorst/agondev/lib/libagon.a(mos_getfil.o)
+                0x000475e7                _mos_getfil
+ .text          0x000475f1        0x9 /Users/dgreefhorst/agondev/lib/libagon.a(mos_fclose.o)
+                0x000475f1                _mos_fclose
+ .text          0x000475fa        0x9 /Users/dgreefhorst/agondev/lib/libagon.a(mos_feof.o)
+                0x000475fa                _mos_feof
+ .text          0x00047603        0x9 /Users/dgreefhorst/agondev/lib/libagon.a(mos_getsysvar_scrCols.o)
+                0x00047603                _getsysvar_scrCols
+ .text          0x0004760c       0x16 /Users/dgreefhorst/agondev/lib/libagon.a(mos_fopen.o)
+                0x0004760c                _mos_fopen
+ .text          0x00047622        0x9 /Users/dgreefhorst/agondev/lib/libagon.a(mos_getsysvar_scrRows.o)
+                0x00047622                _getsysvar_scrRows
+ .text          0x0004762b       0x1d /Users/dgreefhorst/agondev/lib/libagon.a(mos_flseek.o)
+                0x0004762b                _mos_flseek
+ .text          0x00047648       0x1a /Users/dgreefhorst/agondev/lib/libagon.a(mos_fread.o)
+                0x00047648                _mos_fread
+ .text          0x00047662       0x17 /Users/dgreefhorst/agondev/lib/libagon.a(mos_puts.o)
+                0x00047662                _mos_puts
+ .text          0x00047679       0x16 /Users/dgreefhorst/agondev/lib/libagon.a(mos_setkbvector.o)
+                0x00047679                _mos_setkbvector
+ .text          0x0004768f       0x10 /Users/dgreefhorst/agondev/lib/libagon.a(ldivu.o)
+                0x0004768f                __ldivu
+ .text          0x0004769f        0xb /Users/dgreefhorst/agondev/lib/libagon.a(lcmpzero.o)
+                0x0004769f                __lcmpzero
+ .text          0x000476aa        0xd /Users/dgreefhorst/agondev/lib/libagon.a(sshru.o)
+                0x000476aa                __sshru
+ .text          0x000476b7        0xd /Users/dgreefhorst/agondev/lib/libagon.a(lnot.o)
+                0x000476b7                __lnot
+ .text          0x000476c4        0x8 /Users/dgreefhorst/agondev/lib/libagon.a(sdivu.o)
+                0x000476c4                __sdivu
+ .text          0x000476cc       0x1b /Users/dgreefhorst/agondev/lib/libagon.a(lshrs.o)
+                0x000476cc                __lshrs
+                0x000476d8                __lshrs.hijack_lshru
+ .text          0x000476e7        0xd /Users/dgreefhorst/agondev/lib/libagon.a(lneg.o)
+                0x000476e7                __lneg
+ .text          0x000476f4        0x7 /Users/dgreefhorst/agondev/lib/libagon.a(sremu.o)
+                0x000476f4                __sremu
+ .text          0x000476fb       0x24 /Users/dgreefhorst/agondev/lib/libagon.a(ldvrmu.o)
+                0x000476fb                __ldvrmu
+ .text          0x0004771f        0x9 /Users/dgreefhorst/agondev/lib/libagon.a(sand.o)
+                0x0004771f                __sand
+ .text          0x00047728       0x10 /Users/dgreefhorst/agondev/lib/libagon.a(sdvrmu.o)
+                0x00047728                __sdvrmu
+ .text          0x00047738       0x5c /Users/dgreefhorst/agondev/lib/libagon.a(lmulu.o)
+                0x00047738                __lmuls
+                0x00047738                __lmulu
+ .text          0x00047794       0x26 /Users/dgreefhorst/agondev/lib/libagon.a(ishl.o)
+                0x00047794                __sshl
+                0x00047794                __ishl
+ .text          0x000477ba       0x10 /Users/dgreefhorst/agondev/lib/libagon.a(lshru.o)
+                0x000477ba                __lshru
+ .text          0x000477ca       0x1d /Users/dgreefhorst/agondev/lib/libagon.a(fpcmp.o)
+                0x000477ca                __fcmp
+ .text          0x000477e7        0xb /Users/dgreefhorst/agondev/lib/libagon.a(frameset0.o)
+                0x000477e7                __frameset0
+ .text          0x000477f2       0x18 /Users/dgreefhorst/agondev/lib/libagon.a(idvrmu.o)
+                0x000477f2                __idvrmu
+                0x000477f6                __idvrmu.hijack_a_iters_ude_dividend
+ .text          0x0004780a        0xd /Users/dgreefhorst/agondev/lib/libagon.a(lcmps.o)
+                0x0004780a                __lcmps
+ .text          0x00047817       0x30 /Users/dgreefhorst/agondev/lib/libagon.a(imulu.o)
+                0x00047817                __imuls
+                0x00047817                __imulu
+ .text          0x00047847        0xd /Users/dgreefhorst/agondev/lib/libagon.a(lshl.o)
+                0x00047847                __lshl
+ .text          0x00047854        0x8 /Users/dgreefhorst/agondev/lib/libagon.a(lcmpu.o)
+                0x00047854                __lcmpu
+ .text          0x0004785c       0x41 /Users/dgreefhorst/agondev/lib/libagon.a(ishrs.o)
+                0x0004785c                __ishru
+                0x00047861                __ishrs
+ .text          0x0004789d        0xf /Users/dgreefhorst/agondev/lib/libagon.a(setflag.o)
+                0x0004789d                __setflag
+ .text          0x000478ac        0x1 /Users/dgreefhorst/agondev/lib/libagon.a(indcallhl.o)
+                0x000478ac                __indcallhl
+ .text          0x000478ad       0x1c /Users/dgreefhorst/agondev/lib/libagon.a(and.o)
+                0x000478ad                __land
+                0x000478b2                __iand
+                0x000478b3                __iand.hijack_land
+ .text          0x000478c9        0x6 /Users/dgreefhorst/agondev/lib/libagon.a(ladd.o)
+                0x000478c9                __ladd
+ .text          0x000478cf        0xa /Users/dgreefhorst/agondev/lib/libagon.a(bshru.o)
+                0x000478cf                __bshru
+ .text          0x000478d9        0xe /Users/dgreefhorst/agondev/lib/libagon.a(frameset.o)
+                0x000478d9                __frameset
+ .text          0x000478e7       0x1b /Users/dgreefhorst/agondev/lib/libagon.a(xor.o)
+                0x000478e7                __lxor
+                0x000478eb                __ixor
+ .text          0x00047902        0xa /Users/dgreefhorst/agondev/lib/libagon.a(lsub.o)
+                0x00047902                __lsub
+ .text          0x0004790c        0x8 /Users/dgreefhorst/agondev/lib/libagon.a(idivu.o)
+                0x0004790c                __idivu
+ .text          0x00047914      0x2b2 /Users/dgreefhorst/agondev/lib/libagon.a(strtol.o)
+                0x00047914                _strtol
+ .text          0x00047bc6      0x14d /Users/dgreefhorst/agondev/lib/libagon.a(fgetc.o)
+                0x00047bc6                _fgetc
+ .text          0x00047d13       0xac /Users/dgreefhorst/agondev/lib/libagon.a(console_input.o)
+                0x00047d13                ___console_discard
+                0x00047d1f                ___console_getc
+ .text          0x00047dbf       0xb6 /Users/dgreefhorst/agondev/lib/libagon.a(fputc.o)
+                0x00047dbf                _fputc
+                0x00047e4f                _fput_char
+ .text          0x00047e75        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_vdu.o)
+ .text          0x00047e75        0xe /Users/dgreefhorst/agondev/lib/libagon.a(isalpha.o)
+                0x00047e75                _isalpha
+ .text          0x00047e83        0xb /Users/dgreefhorst/agondev/lib/libagon.a(isupper.o)
+                0x00047e83                _isupper
+ .text          0x00047e8e        0xf /Users/dgreefhorst/agondev/lib/libagon.a(isspace.o)
+                0x00047e8e                _isspace
+ .text          0x00047e9d        0xb /Users/dgreefhorst/agondev/lib/libagon.a(isdigit.o)
+                0x00047e9d                _isdigit
+ .text          0x00047ea8       0x16 /Users/dgreefhorst/agondev/lib/libagon.a(mos_fputc.o)
+                0x00047ea8                _mos_fputc
+ .text          0x00047ebe       0x19 /Users/dgreefhorst/agondev/lib/libagon.a(mos_editline.o)
+                0x00047ebe                _mos_editline
 
-.init_array     0x00047ea5        0x0
+.init_array     0x00047ed7        0x0
  *(.init_array)
- .init_array    0x00047ea5        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(crt0.o)
+ .init_array    0x00047ed7        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(crt0.o)
 
-.ctors          0x00047ea5        0x0
+.ctors          0x00047ed7        0x0
  *(.ctors)
- .ctors         0x00047ea5        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(crt0.o)
+ .ctors         0x00047ed7        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(crt0.o)
 
-.dtors          0x00047ea5        0x0
+.dtors          0x00047ed7        0x0
  *(.dtors)
- .dtors         0x00047ea5        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(crt0.o)
+ .dtors         0x00047ed7        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(crt0.o)
 
 .comment        0x00000000      0xec6
  .comment       0x00000000       0x77 obj/markdown.o
@@ -468,239 +472,241 @@ Linker script and memory map
  .comment       0x00000dd8       0x77 /Users/dgreefhorst/agondev/lib/libagon.a(fputc.o)
  .comment       0x00000e4f       0x77 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_vdu.o)
 
-.fini_array     0x00047ea5        0x0
+.fini_array     0x00047ed7        0x0
  *(.fini_array)
- .fini_array    0x00047ea5        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(crt0.o)
+ .fini_array    0x00047ed7        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(crt0.o)
 
-.rodata         0x00047ea5     0x4404
+.rodata         0x00047ed7     0x446e
  *(.rodata)
- .rodata        0x00047ea5       0x83 obj/markdown.o
- .rodata        0x00047f28     0x42c3 obj/main.o
- .rodata        0x0004c1eb        0x4 /Users/dgreefhorst/agondev/lib/libagon.a(fopen.o)
- .rodata        0x0004c1ef       0xa5 /Users/dgreefhorst/agondev/lib/libagon.a(nanoprintf.o)
- .rodata        0x0004c294        0x9 /Users/dgreefhorst/agondev/lib/libagon.a(puts.o)
-                0x0004c294                ___null_literal_str
-                0x0004c29b                ___end_of_line_str
- .rodata        0x0004c29d        0xc /Users/dgreefhorst/agondev/lib/libagon.a(crt0.o)
+ .rodata        0x00047ed7       0x83 obj/markdown.o
+ .rodata        0x00047f5a     0x432d obj/main.o
+ .rodata        0x0004c287        0x4 /Users/dgreefhorst/agondev/lib/libagon.a(fopen.o)
+ .rodata        0x0004c28b       0xa5 /Users/dgreefhorst/agondev/lib/libagon.a(nanoprintf.o)
+ .rodata        0x0004c330        0x9 /Users/dgreefhorst/agondev/lib/libagon.a(puts.o)
+                0x0004c330                ___null_literal_str
+                0x0004c337                ___end_of_line_str
+ .rodata        0x0004c339        0xc /Users/dgreefhorst/agondev/lib/libagon.a(crt0.o)
 
-.data           0x0004c2a9      0x113
+.data           0x0004c345      0x11d
  *(.data)
- .data          0x0004c2a9        0x0 obj/markdown.o
- .data          0x0004c2a9        0x0 obj/main.o
- .data          0x0004c2a9        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(fopen.o)
- .data          0x0004c2a9        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(fseek.o)
- .data          0x0004c2a9        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(errno.o)
- .data          0x0004c2a9        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(fread.o)
- .data          0x0004c2a9        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(ftell.o)
- .data          0x0004c2a9        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(nanoprintf.o)
- .data          0x0004c2a9        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(fclose.o)
- .data          0x0004c2a9       0x12 /Users/dgreefhorst/agondev/lib/libagon.a(files.o)
-                0x0004c2a9                _stdin
-                0x0004c2af                _stdout
-                0x0004c2b5                _stderr
- .data          0x0004c2bb        0x3 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_cursor_enable.o)
- .data          0x0004c2be        0xa /Users/dgreefhorst/agondev/lib/libagon.a(vdp_font_create.o)
- .data          0x0004c2c8        0x6 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_font_select.o)
- .data          0x0004c2ce        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_adv_write_block_data.o)
- .data          0x0004c2ce        0x3 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_get_scr_dims.o)
- .data          0x0004c2d1        0x1 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_clear_screen.o)
- .data          0x0004c2d2        0x6 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_font_delete.o)
- .data          0x0004c2d8        0xa /Users/dgreefhorst/agondev/lib/libagon.a(vdp_redefine_character.o)
- .data          0x0004c2e2        0x6 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_adv_clear_buffer.o)
- .data          0x0004c2e8        0x2 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_set_text_colour.o)
- .data          0x0004c2ea        0x2 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_set_text_bg_colour.o)
- .data          0x0004c2ec        0x3 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_cursor_tab.o)
- .data          0x0004c2ef        0x2 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_mode.o)
- .data          0x0004c2f1        0xc /Users/dgreefhorst/agondev/lib/libagon.a(vdp_redefine_character_special.o)
- .data          0x0004c2fd        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(timer.o)
- .data          0x0004c2fd        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(keyboard.o)
- .data          0x0004c2fd        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(free.c.o)
- .data          0x0004c2fd        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(putch.o)
- .data          0x0004c2fd        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(atol.o)
- .data          0x0004c2fd        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(strncmp.o)
- .data          0x0004c2fd        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(malloc.c.o)
- .data          0x0004c2fd        0x3 /Users/dgreefhorst/agondev/lib/libagon.a(sbrk.o)
-                0x0004c2fd                __sbrkbase
- .data          0x0004c300        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(putchar.o)
- .data          0x0004c300        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(strchr.o)
- .data          0x0004c300        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(puts.o)
- .data          0x0004c300        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(strlen.o)
- .data          0x0004c300       0x39 /Users/dgreefhorst/agondev/lib/libagon.a(crt0.o)
-                0x0004c333                _exit.sp
-                0x0004c336                _sys_vars
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_getsysvar_scrMode.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_getfil.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_fclose.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_feof.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_getsysvar_scrCols.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_fopen.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_getsysvar_scrRows.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_flseek.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_fread.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_puts.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_setkbvector.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(ldivu.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lcmpzero.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(sshru.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lnot.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(sdivu.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lshrs.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lneg.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(sremu.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(ldvrmu.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(sand.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(sdvrmu.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lmulu.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(ishl.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lshru.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(fpcmp.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(frameset0.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(idvrmu.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lcmps.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(imulu.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lshl.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lcmpu.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(ishrs.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(setflag.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(indcallhl.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(and.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(ladd.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(bshru.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(frameset.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(xor.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lsub.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(idivu.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(strtol.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(fgetc.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(console_input.o)
- .data          0x0004c339        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(fputc.o)
- .data          0x0004c339       0x83 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_vdu.o)
-                0x0004c339                _vdu_sprite_select
-                0x0004c33d                _vdu_sprite_clear
-                0x0004c340                _vdu_sprite_add_bitmap
-                0x0004c344                _vdu_sprite_activate
-                0x0004c348                _vdu_adv_write_block
-                0x0004c350                _vdu_adv_call_buffer
-                0x0004c356                _vdu_adv_call_conditional
-                0x0004c361                _vdu_adv_jump_offset
-                0x0004c36a                _vdu_adv_jump_offset_block
-                0x0004c375                _vdu_audio_b_w
-                0x0004c37d                _vdu_audio_b_w_w
-                0x0004c387                _vdu_audio
-                0x0004c38c                _vdu_audio_w
-                0x0004c393                _vdu_audio_b_ww
-                0x0004c39c                _vdu_audio_b_w_ww
-                0x0004c3a7                _vdu_audio_ww
-                0x0004c3af                _vdu_audio_b_b
-                0x0004c3b6                _vdu_audio_b
- .data          0x0004c3bc        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(isalpha.o)
- .data          0x0004c3bc        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(isupper.o)
- .data          0x0004c3bc        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(isspace.o)
- .data          0x0004c3bc        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(isdigit.o)
- .data          0x0004c3bc        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_fputc.o)
- .data          0x0004c3bc        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_editline.o)
+ .data          0x0004c345        0x0 obj/markdown.o
+ .data          0x0004c345        0xa obj/main.o
+ .data          0x0004c34f        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(fopen.o)
+ .data          0x0004c34f        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(fseek.o)
+ .data          0x0004c34f        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(errno.o)
+ .data          0x0004c34f        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(fread.o)
+ .data          0x0004c34f        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(ftell.o)
+ .data          0x0004c34f        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(nanoprintf.o)
+ .data          0x0004c34f        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(fclose.o)
+ .data          0x0004c34f       0x12 /Users/dgreefhorst/agondev/lib/libagon.a(files.o)
+                0x0004c34f                _stdin
+                0x0004c355                _stdout
+                0x0004c35b                _stderr
+ .data          0x0004c361        0x3 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_cursor_enable.o)
+ .data          0x0004c364        0xa /Users/dgreefhorst/agondev/lib/libagon.a(vdp_font_create.o)
+ .data          0x0004c36e        0x6 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_font_select.o)
+ .data          0x0004c374        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_adv_write_block_data.o)
+ .data          0x0004c374        0x3 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_get_scr_dims.o)
+ .data          0x0004c377        0x1 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_clear_screen.o)
+ .data          0x0004c378        0x6 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_font_delete.o)
+ .data          0x0004c37e        0xa /Users/dgreefhorst/agondev/lib/libagon.a(vdp_redefine_character.o)
+ .data          0x0004c388        0x6 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_adv_clear_buffer.o)
+ .data          0x0004c38e        0x2 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_set_text_colour.o)
+ .data          0x0004c390        0x2 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_set_text_bg_colour.o)
+ .data          0x0004c392        0x3 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_cursor_tab.o)
+ .data          0x0004c395        0x2 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_mode.o)
+ .data          0x0004c397        0xc /Users/dgreefhorst/agondev/lib/libagon.a(vdp_redefine_character_special.o)
+ .data          0x0004c3a3        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(timer.o)
+ .data          0x0004c3a3        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(keyboard.o)
+ .data          0x0004c3a3        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(free.c.o)
+ .data          0x0004c3a3        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(putch.o)
+ .data          0x0004c3a3        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(atol.o)
+ .data          0x0004c3a3        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(strcmp.o)
+ .data          0x0004c3a3        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(strncmp.o)
+ .data          0x0004c3a3        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(malloc.c.o)
+ .data          0x0004c3a3        0x3 /Users/dgreefhorst/agondev/lib/libagon.a(sbrk.o)
+                0x0004c3a3                __sbrkbase
+ .data          0x0004c3a6        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(putchar.o)
+ .data          0x0004c3a6        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(strchr.o)
+ .data          0x0004c3a6        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(puts.o)
+ .data          0x0004c3a6        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(strlen.o)
+ .data          0x0004c3a6       0x39 /Users/dgreefhorst/agondev/lib/libagon.a(crt0.o)
+                0x0004c3d9                _exit.sp
+                0x0004c3dc                _sys_vars
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_getsysvar_scrMode.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_getfil.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_fclose.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_feof.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_getsysvar_scrCols.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_fopen.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_getsysvar_scrRows.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_flseek.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_fread.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_puts.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_setkbvector.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(ldivu.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lcmpzero.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(sshru.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lnot.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(sdivu.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lshrs.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lneg.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(sremu.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(ldvrmu.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(sand.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(sdvrmu.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lmulu.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(ishl.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lshru.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(fpcmp.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(frameset0.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(idvrmu.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lcmps.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(imulu.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lshl.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lcmpu.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(ishrs.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(setflag.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(indcallhl.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(and.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(ladd.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(bshru.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(frameset.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(xor.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lsub.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(idivu.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(strtol.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(fgetc.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(console_input.o)
+ .data          0x0004c3df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(fputc.o)
+ .data          0x0004c3df       0x83 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_vdu.o)
+                0x0004c3df                _vdu_sprite_select
+                0x0004c3e3                _vdu_sprite_clear
+                0x0004c3e6                _vdu_sprite_add_bitmap
+                0x0004c3ea                _vdu_sprite_activate
+                0x0004c3ee                _vdu_adv_write_block
+                0x0004c3f6                _vdu_adv_call_buffer
+                0x0004c3fc                _vdu_adv_call_conditional
+                0x0004c407                _vdu_adv_jump_offset
+                0x0004c410                _vdu_adv_jump_offset_block
+                0x0004c41b                _vdu_audio_b_w
+                0x0004c423                _vdu_audio_b_w_w
+                0x0004c42d                _vdu_audio
+                0x0004c432                _vdu_audio_w
+                0x0004c439                _vdu_audio_b_ww
+                0x0004c442                _vdu_audio_b_w_ww
+                0x0004c44d                _vdu_audio_ww
+                0x0004c455                _vdu_audio_b_b
+                0x0004c45c                _vdu_audio_b
+ .data          0x0004c462        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(isalpha.o)
+ .data          0x0004c462        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(isupper.o)
+ .data          0x0004c462        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(isspace.o)
+ .data          0x0004c462        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(isdigit.o)
+ .data          0x0004c462        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_fputc.o)
+ .data          0x0004c462        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_editline.o)
 
-.bss            0x0004c3bc    0x3ef68
-                0x0004c3bc                        bss_start = .
+.bss            0x0004c462    0x3ef17
+                0x0004c462                        bss_start = .
  *(.bss .bss*)
- .bss           0x0004c3bc    0x3ed22 obj/markdown.o
- .bss           0x0008b0de      0x101 obj/main.o
- .bss           0x0008b1df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(fopen.o)
- .bss           0x0008b1df        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(fseek.o)
- .bss           0x0008b1df        0x3 /Users/dgreefhorst/agondev/lib/libagon.a(errno.o)
-                0x0008b1df                _errno
- .bss           0x0008b1e2        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(fread.o)
- .bss           0x0008b1e2        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(ftell.o)
- .bss           0x0008b1e2        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(nanoprintf.o)
- .bss           0x0008b1e2        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(fclose.o)
- .bss           0x0008b1e2       0x30 /Users/dgreefhorst/agondev/lib/libagon.a(files.o)
-                0x0008b1e2                __file_streams
- .bss           0x0008b212        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_cursor_enable.o)
- .bss           0x0008b212        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_font_create.o)
- .bss           0x0008b212        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_font_select.o)
- .bss           0x0008b212        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_adv_write_block_data.o)
- .bss           0x0008b212        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_get_scr_dims.o)
- .bss           0x0008b212        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_clear_screen.o)
- .bss           0x0008b212        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_font_delete.o)
- .bss           0x0008b212        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_redefine_character.o)
- .bss           0x0008b212        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_adv_clear_buffer.o)
- .bss           0x0008b212        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_set_text_colour.o)
- .bss           0x0008b212        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_set_text_bg_colour.o)
- .bss           0x0008b212        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_cursor_tab.o)
- .bss           0x0008b212        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_mode.o)
- .bss           0x0008b212        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_redefine_character_special.o)
- .bss           0x0008b212        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(timer.o)
- .bss           0x0008b212        0x6 /Users/dgreefhorst/agondev/lib/libagon.a(keyboard.o)
- .bss           0x0008b218        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(free.c.o)
- .bss           0x0008b218        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(putch.o)
- .bss           0x0008b218        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(atol.o)
- .bss           0x0008b218        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(strncmp.o)
- .bss           0x0008b218        0x6 /Users/dgreefhorst/agondev/lib/libagon.a(malloc.c.o)
-                0x0008b218                __alloc_base
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(sbrk.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(putchar.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(strchr.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(puts.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(strlen.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(crt0.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_getsysvar_scrMode.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_getfil.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_fclose.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_feof.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_getsysvar_scrCols.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_fopen.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_getsysvar_scrRows.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_flseek.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_fread.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_puts.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_setkbvector.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(ldivu.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lcmpzero.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(sshru.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lnot.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(sdivu.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lshrs.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lneg.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(sremu.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(ldvrmu.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(sand.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(sdvrmu.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lmulu.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(ishl.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lshru.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(fpcmp.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(frameset0.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(idvrmu.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lcmps.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(imulu.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lshl.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lcmpu.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(ishrs.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(setflag.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(indcallhl.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(and.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(ladd.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(bshru.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(frameset.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(xor.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lsub.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(idivu.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(strtol.o)
- .bss           0x0008b21e        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(fgetc.o)
- .bss           0x0008b21e      0x106 /Users/dgreefhorst/agondev/lib/libagon.a(console_input.o)
- .bss           0x0008b324        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(fputc.o)
- .bss           0x0008b324        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_vdu.o)
- .bss           0x0008b324        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(isalpha.o)
- .bss           0x0008b324        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(isupper.o)
- .bss           0x0008b324        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(isspace.o)
- .bss           0x0008b324        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(isdigit.o)
- .bss           0x0008b324        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_fputc.o)
- .bss           0x0008b324        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_editline.o)
-                0x0008b324                        bss_end = .
+ .bss           0x0004c462    0x3ed22 obj/markdown.o
+ .bss           0x0008b184       0xb0 obj/main.o
+ .bss           0x0008b234        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(fopen.o)
+ .bss           0x0008b234        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(fseek.o)
+ .bss           0x0008b234        0x3 /Users/dgreefhorst/agondev/lib/libagon.a(errno.o)
+                0x0008b234                _errno
+ .bss           0x0008b237        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(fread.o)
+ .bss           0x0008b237        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(ftell.o)
+ .bss           0x0008b237        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(nanoprintf.o)
+ .bss           0x0008b237        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(fclose.o)
+ .bss           0x0008b237       0x30 /Users/dgreefhorst/agondev/lib/libagon.a(files.o)
+                0x0008b237                __file_streams
+ .bss           0x0008b267        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_cursor_enable.o)
+ .bss           0x0008b267        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_font_create.o)
+ .bss           0x0008b267        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_font_select.o)
+ .bss           0x0008b267        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_adv_write_block_data.o)
+ .bss           0x0008b267        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_get_scr_dims.o)
+ .bss           0x0008b267        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_clear_screen.o)
+ .bss           0x0008b267        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_font_delete.o)
+ .bss           0x0008b267        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_redefine_character.o)
+ .bss           0x0008b267        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_adv_clear_buffer.o)
+ .bss           0x0008b267        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_set_text_colour.o)
+ .bss           0x0008b267        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_set_text_bg_colour.o)
+ .bss           0x0008b267        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_cursor_tab.o)
+ .bss           0x0008b267        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_mode.o)
+ .bss           0x0008b267        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_redefine_character_special.o)
+ .bss           0x0008b267        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(timer.o)
+ .bss           0x0008b267        0x6 /Users/dgreefhorst/agondev/lib/libagon.a(keyboard.o)
+ .bss           0x0008b26d        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(free.c.o)
+ .bss           0x0008b26d        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(putch.o)
+ .bss           0x0008b26d        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(atol.o)
+ .bss           0x0008b26d        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(strcmp.o)
+ .bss           0x0008b26d        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(strncmp.o)
+ .bss           0x0008b26d        0x6 /Users/dgreefhorst/agondev/lib/libagon.a(malloc.c.o)
+                0x0008b26d                __alloc_base
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(sbrk.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(putchar.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(strchr.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(puts.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(strlen.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(crt0.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_getsysvar_scrMode.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_getfil.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_fclose.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_feof.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_getsysvar_scrCols.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_fopen.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_getsysvar_scrRows.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_flseek.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_fread.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_puts.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_setkbvector.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(ldivu.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lcmpzero.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(sshru.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lnot.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(sdivu.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lshrs.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lneg.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(sremu.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(ldvrmu.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(sand.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(sdvrmu.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lmulu.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(ishl.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lshru.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(fpcmp.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(frameset0.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(idvrmu.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lcmps.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(imulu.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lshl.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lcmpu.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(ishrs.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(setflag.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(indcallhl.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(and.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(ladd.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(bshru.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(frameset.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(xor.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(lsub.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(idivu.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(strtol.o)
+ .bss           0x0008b273        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(fgetc.o)
+ .bss           0x0008b273      0x106 /Users/dgreefhorst/agondev/lib/libagon.a(console_input.o)
+ .bss           0x0008b379        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(fputc.o)
+ .bss           0x0008b379        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(vdp_vdu.o)
+ .bss           0x0008b379        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(isalpha.o)
+ .bss           0x0008b379        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(isupper.o)
+ .bss           0x0008b379        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(isspace.o)
+ .bss           0x0008b379        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(isdigit.o)
+ .bss           0x0008b379        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_fputc.o)
+ .bss           0x0008b379        0x0 /Users/dgreefhorst/agondev/lib/libagon.a(mos_editline.o)
+                0x0008b379                        bss_end = .
                 0x000b0000                        __stack = STACKTOP
-                0x0004c3bc                        ___low_bss = bss_start
-                0x0003ef68                        ___len_bss = SIZEOF (.bss)
-                0x0008b324                        ___heapbot = bss_end
+                0x0004c462                        ___low_bss = bss_start
+                0x0003ef17                        ___len_bss = SIZEOF (.bss)
+                0x0008b379                        ___heapbot = bss_end
                 0x000b0000                        ___heaptop = (RAM_START + RAM_SIZE)
                 0x00000001                        ___run_clearbss = (___len_bss > 0x0)
                 0x00000000                        ___init_array_count = (SIZEOF (.init_array) / 0x3)
@@ -717,10 +723,10 @@ Linker script and memory map
                 0x00000100                        ___fini_count_a = ((((___fini_count - 0x1) >> 0x10) & 0xff) + 0x1)
                 0x00000100                        ___fini_count_b = (((___fini_count - 0x1) & 0xff) + 0x1)
                 0x00000100                        ___fini_count_c = ((((___fini_count - 0x1) >> 0x8) & 0xff) + 0x1)
-                0x00047ea5                        ___init_array_functions = (SIZEOF (.init_array) + ADDR (.init_array))
-                0x00047ea5                        ___init_ctors_functions = (SIZEOF (.ctors) + ADDR (.ctors))
-                0x00047ea5                        ___fini_dtors_functions = (SIZEOF (.dtors) + ADDR (.dtors))
-                0x00047ea5                        ___fini_array_functions = (SIZEOF (.fini_array) + ADDR (.fini_array))
+                0x00047ed7                        ___init_array_functions = (SIZEOF (.init_array) + ADDR (.init_array))
+                0x00047ed7                        ___init_ctors_functions = (SIZEOF (.ctors) + ADDR (.ctors))
+                0x00047ed7                        ___fini_dtors_functions = (SIZEOF (.dtors) + ADDR (.dtors))
+                0x00047ed7                        ___fini_array_functions = (SIZEOF (.fini_array) + ADDR (.fini_array))
 LOAD obj/markdown.o
 LOAD obj/main.o
 LOAD /Users/dgreefhorst/agondev/lib/libagon.a
